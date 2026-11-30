@@ -2,7 +2,8 @@
 MOODIFY - Music Playlist Manager
 
 """
-    
+from add_song import add_song
+
 # FIXED WIDTH
 WIDTH = 80
 INDENT = 5
