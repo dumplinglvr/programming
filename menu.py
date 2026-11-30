@@ -1,0 +1,102 @@
+"""
+MOODIFY - Music Playlist Manager
+
+"""
+    
+# FIXED WIDTH
+WIDTH = 80
+INDENT = 5
+
+# LINE
+def show_line():
+    print("_" * WIDTH)
+# BOX
+BOX = 35
+
+# MAIN MENU
+def show_menu():
+
+    print()
+    print(("╔" + "═" * BOX + "╗").center(WIDTH))
+    print(("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
+    print(("║" + "YOUR PERSONAL MUSIC UNIVERSE".center(BOX) + "║").center(WIDTH))
+    print(("╚" + "═" * BOX + "╝").center(WIDTH))
+    show_line()
+
+    print()
+    print("  MAIN MENU".center(WIDTH))
+    print()
+
+    print(" " * INDENT + ("[1] ♫ Add New Song".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[2] ✎ Update Song".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[3] ✖ Delete Song".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[4] ► Log Listening Activity".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[5] ≡ Display Playlist".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[6] ▣ Listening Summary".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[7] ⇩ Export Summary".ljust(30)).center(WIDTH - 5))
+    
+    show_line()
+    print()
+    print("    SPECIAL FEATURES".center(WIDTH))
+    print()
+
+    print(" " * INDENT + ("[8] ☺ Mood Recommendations".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[9] ⚑ Music Battle".ljust(30)).center(WIDTH - 5))
+    
+    show_line()
+    print()
+    print(" " * INDENT + ("[10] ✕ Exit".ljust(30)).center(WIDTH - 5))
+    print()
+        
+# MAIN PROGRAM
+def main():
+    
+    while True:
+
+        show_menu()
+
+        choice = input("Enter your choice: ")
+        choice = choice.upper()
+
+        match choice:
+
+            case "1":
+                add_song()
+
+            case "2":
+                print("update_song")
+
+            case "3":
+                print("delete_song")
+
+            case "4":
+                print("A")
+
+            case "5":
+                print("b")
+
+            case "6":
+                print("c")
+
+            case "7":
+                print("d")
+
+            case "8":
+                print("mood_recommendations")
+
+            case "9":
+                print("music_battle")
+
+            case "10" :
+                print("\nThank you for using Moodify!")
+                break
+
+            case _:
+                print("\nInvalid choice. Please try again")
+
+
+#START THE PROGRAM
+main()
+
+            
+    
