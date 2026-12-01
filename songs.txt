@@ -2,3 +2,7 @@ S001,Blinding Lights,The Weeknd,Pop,
 S002,We Don't Talk Anymore,Charlie Puth,Pop
 S003,Believer,Imagine Dragons,Rock
 S004,Shape of You,Ed Sheeran,Pop
+S005,hi,sd,asd,None
+S006,SDASDAS,DADASDASD,ASDASD,P001
+S007,DASD,SDAD,SADASD,P001
+S008,DASSD,ASDASDASD,CZX,P002
