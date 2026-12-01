@@ -21,32 +21,50 @@ def add_song():
         print("=" * 15 + " ♫ ADD NEW SONG ♫ " + "=" * 15)
         print()
 
-        # Get song details
+
+        # Get song title and check for empty input or commas
         song_title = input("Enter song title: ").strip()
 
-        while song_title == "":
-            print("Song title cannot be empty!")
+        while song_title == "" or "," in song_title:
+            print("Song title cannot be empty or contain commas!")
             song_title = input("Enter song title: ").strip()
+
             
+
+        # Get artist name and check for empty input or commas
         artist = input("Enter artist: ").strip()
 
-        while artist == "":
-            print("Artist name cannot be empty!")
+        while artist == "" or "," in artist:
+            print("Artist name cannot be empty or contain commas!")
             artist = input("Enter artist: ").strip()
             
-        genre = input("Enter genre: ")
 
-        # Generate song ID
-        total_songs = 0
+        # Get genre and check for empty input or commas
+        genre = input("Enter genre: ").strip()
 
+        while genre == "" or "," in genre:
+            print("Genre cannot be empty or contain commas!")
+            genre = input("Enter genre: ").strip()
+
+        # Generate song ID (start w 0 cuz no songID has been checked yet)
+        highest_id = 0
+        
+        # Check whether the songs.txt already exists
         if os.path.exists(song_file):
             with open(song_file, "r") as file:
                 for line in file:
-                    if line.strip():
-                        total_songs += 1
+                    data = line.strip().split(",")
+                    #Check the record contains a songID
+                    if len(data) >= 1 and data[0].startswith("S"):
+                        number = int(data[0][1:])
 
-        song_id = "S" + str(total_songs + 1).zfill(3)
+                        if number > highest_id:
+                            highest_id = number
+                            
+        # Add 1 to the highestID to generate a new unique songID and at least 3 digits
+        song_id = "S" + str(highest_id + 1).zfill(3)
 
+        
         # Choose playlist
         print()
         print("Do you want to add this song to a playlist?")
@@ -54,8 +72,17 @@ def add_song():
         print("[2] Create a new playlist")
         print("[3] Skip for now")
 
+
+        # Get user's playlist choice
         choice = input("Enter your choice: ")
 
+        # Repeat until the user enters a valid option
+        while choice not in ["1", "2", "3"]:
+
+            print("Invalid choice! Please choose 1, 2 or 3.")
+            choice = input("Enter your choice: ")
+
+        # Set the default playlist ID
         playlist_id = "None"
 
 
