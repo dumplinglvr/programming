@@ -10,6 +10,7 @@ folder = os.path.dirname(os.path.abspath(__file__))
 
 song_file = os.path.join(folder, "songs.txt")
 playlist_file = os.path.join(folder, "playlists.txt")
+listening_file = os.path.join(folder, "listening.txt")
 
 
 # ADD NEW SONG
@@ -204,6 +205,11 @@ def add_song():
                 genre + "," +
                 playlist_id + "\n"
             )
+
+        #save default listening activity (0 plays and 0 activity)
+        file = open(listening_file, "a")
+        file.write(song_id + ",0,0\n")
+        file.close()
 
         print()
         print("Song added successfully!")

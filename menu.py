@@ -3,6 +3,7 @@ MOODIFY - Music Playlist Manager
 
 """
 from add_song import add_song
+from display_playlist import display_playlist
 
 # FIXED WIDTH
 WIDTH = 80
@@ -74,7 +75,7 @@ def main():
                 print("A")
 
             case "5":
-                print("b")
+                display_playlist()
 
             case "6":
                 print("c")
