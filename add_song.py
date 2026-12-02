@@ -84,9 +84,8 @@ def add_song():
 
         # Set the default playlist ID
         playlist_id = "None"
-
-
-
+                                                               
+        
         # OPTION 1: Existing playlist
         if choice == "1":
 
@@ -95,28 +94,40 @@ def add_song():
                 with open(playlist_file, "r") as file:
                     playlist_list = file.readlines()
 
+                # Display available playlists
                 print("\nAvailable Playlists:")
+
+                valid_playlists = []
 
                 for playlist in playlist_list:
                     data = playlist.strip().split(",")
 
                     if len(data) >= 2:
-                        print(data[0], "-", data[1])
+                        valid_playlists.append(data)
+                        print("[" + str(len(valid_playlists)) + "]", data[1])
 
-                selected_id = input("\nEnter playlist ID: ").strip().upper()
+                if len(valid_playlists) > 0:
 
-                found = False
+                    # Ask user to choose a playlist
+                    selected_number = input("\nEnter playlist number: ")
 
-                for playlist in playlist_list:
-                    data = playlist.strip().split(",")
+                    # Check the selected number
+                    while (not selected_number.isdigit()
+                           or int(selected_number) < 1
+                           or int(selected_number) > len(valid_playlists)):
 
-                    if len(data) >= 2 and data[0] == selected_id:
-                        playlist_id = selected_id
-                        found = True
-                        break
+                        print("Invalid number. Please try again.")
+                        selected_number = input("Enter playlist number: ")
 
-                if not found:
-                    print("Playlist not found. Song will be left unassigned.")
+                    # Get the selected playlist
+                    data = valid_playlists[int(selected_number) - 1]
+
+                    playlist_id = data[0]
+
+                    print("Playlist selected:", data[1])
+
+                else:
+                    print("No playlists available.")
 
             else:
                 print("No playlists available.")
@@ -124,7 +135,7 @@ def add_song():
         # OPTION 2: Create new playlist
         elif choice == "2":
 
-            playlist_name = input("Enter playlist name: ").strip()
+            playlist_name = input("Enter playlist name: ").strip().title()
 
             # Check playlist name
             while playlist_name == "":
@@ -145,7 +156,7 @@ def add_song():
 
             while duplicate:
                 print("Playlist name already exists!")
-                playlist_name = input("Enter another playlist name: ").strip()
+                playlist_name = input("Enter another playlist name: ").strip().title()
 
                 duplicate = False
 
