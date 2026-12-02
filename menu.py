@@ -28,25 +28,25 @@ def show_menu():
     print("  MAIN MENU".center(WIDTH))
     print()
 
-    print(" " * INDENT + ("[1] ♫ Add New Song".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[2] ✎ Update Song".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[3] ✖ Delete Song".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[4] ► Log Listening Activity".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[5] ≡ Display Playlist".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[6] ▣ Listening Summary".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[7] ⇩ Export Summary".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[1] ♫ Add New Song".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[2] ✎ Update Song".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[3] ✖ Delete Song".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[4] ► Log Listening Activity".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[5] ≡ Display Playlist".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[6] ▣ Listening Summary".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[7] ⇩ Export Summary".ljust(30)).center(WIDTH - 7))
     
     show_line()
     print()
     print("    SPECIAL FEATURES".center(WIDTH))
     print()
 
-    print(" " * INDENT + ("[8] ☺ Mood Recommendations".ljust(30)).center(WIDTH - 5))
-    print(" " * INDENT + ("[9] ⚑ Music Battle".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[8] ☺ Mood Recommendations".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[9] ⚑ Music Battle".ljust(30)).center(WIDTH - 7))
     
     show_line()
     print()
-    print(" " * INDENT + ("[10] ✕ Exit".ljust(30)).center(WIDTH - 5))
+    print(" " * INDENT + ("[10] ✕ Exit".ljust(30)).center(WIDTH - 7))
     print()
         
 # MAIN PROGRAM

@@ -2,3 +2,10 @@ S001,Blinding Lights,The Weeknd,Pop
 S002,We Don't Talk Anymore,Charlie Puth,Pop
 S003,Believer,Imagine Dragons,Rock
 S004,Shape of You,Ed Sheeran,Pop
+S005,SHABI,ALI,ABU,P001
+S006,1,1,1,P001
+S007,AIIJIDSX,SJNIASNKLS,ASNJNDK,P001
+S008,As You Are,the weeknd,pop,P001
+S009,woshijieer,tanjieer,jieer,P001
+S010,Woshiyizing,Yizinghi,Nihaoma,P001
+S011,Xinhuihello,Xhdumpling,Cutie,P002

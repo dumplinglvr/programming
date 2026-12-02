@@ -23,28 +23,28 @@ def add_song():
 
 
         # Get song title and check for empty input or commas
-        song_title = input("Enter song title: ").strip()
+        song_title = input("Enter song title: ").strip().title()
 
         while song_title == "" or "," in song_title:
             print("Song title cannot be empty or contain commas!")
-            song_title = input("Enter song title: ").strip()
+            song_title = input("Enter song title: ").strip().title()
 
             
 
         # Get artist name and check for empty input or commas
-        artist = input("Enter artist: ").strip()
+        artist = input("Enter artist: ").strip().title()
 
         while artist == "" or "," in artist:
             print("Artist name cannot be empty or contain commas!")
-            artist = input("Enter artist: ").strip()
+            artist = input("Enter artist: ").strip().title()
             
 
         # Get genre and check for empty input or commas
-        genre = input("Enter genre: ").strip()
+        genre = input("Enter genre: ").strip().title()
 
         while genre == "" or "," in genre:
             print("Genre cannot be empty or contain commas!")
-            genre = input("Enter genre: ").strip()
+            genre = input("Enter genre: ").strip().title()
 
         # Generate song ID (start w 0 cuz no songID has been checked yet)
         highest_id = 0
