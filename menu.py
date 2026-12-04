@@ -3,6 +3,7 @@ MOODIFY - Music Playlist Manager
 
 """
 from add_song import add_song
+from update_song import update_song
 from display_playlist import display_playlist
 from delete_song import delete_song
 from log_listening import log_listening
@@ -68,7 +69,7 @@ def main():
                 add_song()
 
             case "2":
-                print("update_song")
+                update_song()
 
             case "3":
                 delete_song()
