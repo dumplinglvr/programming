@@ -4,6 +4,7 @@ MOODIFY PLAYLIST RECORD
 Playlist ID, Playlist Name
 
 """
-
-P001,Skamdk
-P002,Asjdas
+P001,Toilet
+P002,Kitchen
+P003,Lover
+P004,Bathroom

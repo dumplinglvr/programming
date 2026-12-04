@@ -102,6 +102,18 @@ def show_playlist_menu():
     print("└─────────────────────────────┘")
 
 
+def show_no_playlist_menu():
+    # Shown only when the user wants an existing playlist but none exist
+    print()
+    print("✘ No playlists available yet!")
+    print()
+    print("What would you like to do?")
+    print()
+    print("[1] Create a new playlist")
+    print("[2] Save song without a playlist")
+    print("[3] Cancel adding song")
+
+
 # ---------- ADD NEW SONG ----------
 
 def add_song():
@@ -135,6 +147,7 @@ def add_song():
         playlist_id = "None"
         playlist_name = "None"
         new_playlist_line = ""   # only saved if the user confirms the song
+        cancelled = False        # becomes True if the user cancels adding the song
 
         # OPTION 1: Existing playlist
         if choice == "1":
@@ -172,10 +185,27 @@ def add_song():
                 print("✔ Playlist selected:", playlist_name)
 
             else:
-                print("✘ No playlists yet, song will be saved without one.")
+                # No playlists exist, so ask the user what to do
+                show_no_playlist_menu()
+
+                sub_choice = input("\nEnter your choice: ").strip()
+
+                while sub_choice not in ["1", "2", "3"]:
+                    print("✘ Invalid choice! Please choose 1, 2 or 3.")
+                    sub_choice = input("Enter your choice: ").strip()
+
+                if sub_choice == "1":
+                    # Reuse the "create new playlist" code below
+                    choice = "2"
+
+                elif sub_choice == "2":
+                    print("✔ Song will be saved without a playlist.")
+
+                else:
+                    cancelled = True
 
         # OPTION 2: Create new playlist
-        elif choice == "2":
+        if choice == "2":
 
             playlist_name = input("Enter playlist name: ").strip().title()
 
@@ -195,8 +225,19 @@ def add_song():
             print("✔ New playlist ready:", playlist_name, "(" + playlist_id + ")")
 
         # OPTION 3: Skip playlist
-        else:
+        elif choice == "3":
             print("✔ Song will not be added to a playlist.")
+
+        # If the user cancelled, skip saving and go to "Add another song?"
+        if cancelled:
+            print()
+            print("✘ Adding song cancelled. Song was not saved.")
+
+            if not ask_yes_no("\nAdd another song? (Y/N): "):
+                print("\nReturning to Main Menu...")
+                break
+
+            continue
 
         # STEP 3: Confirm
         step_header(3, 3, "Confirm")
