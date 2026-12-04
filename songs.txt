@@ -5,21 +5,5 @@ Song ID, Title, Artist, Genre, Playlist ID
 
 """
 
-S002,We Don't Talk Anymore,Charlie Puth,Pop,P001
-S003,Believer,Imagine Dragons,Rock,P002
-S004,Shape of You,Ed Sheeran,Pop,P001
-S005,SHABI,ALI,ABU,P001
-S006,Yuyeeoil,1,1,P001
-S007,AIIJIDSX,SJNIASNKLS,ASNJNDK,P001
-S008,As You Are,the weeknd,pop,P001
-S009,woshijieer,tanjieer,jieer,P001
-S010,Woshiyizing,Yizinghi,Nihaoma,P001
-S011,Xinhuihello,Xhdumpling,Cutie,P002
-S012,Vinda,Me,dragon,P001
-S013,HI,Bbbbb,Hahahah,P002
-S014,Dsa,Sd,Dsa,P002
-S015,S,donki,Ad,P002
-S016,Lifebuoy,Germs,Vitamin,P001
-S017,See U Again,D,Pop,P002
-S018,Penguin,Beiji,Pop,None
-S019,Jasnndx,Ajksnjknxd,Sjknkxdnal,P003
+S002,Aksnmdk,Sknskdnka,Andksmlas,P002
+S003,Sjndlk,Jskakdan,Ajksndjk,P001

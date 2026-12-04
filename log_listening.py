@@ -34,7 +34,7 @@ def log_listening():
         for line in file:
             data = line.strip().split(",")
  
-            if len(data) == 5:
+            if len(data) == 5 and data[0] != "Song ID":
                 songs.append(data)
                          
         file.close()
@@ -50,7 +50,7 @@ def log_listening():
         for line in file:
             data = line.strip().split(",")
 
-            if len(data) == 2:
+            if len(data) == 2 and data[0] != "Playlist ID":
                 playlists.append(data)
 
         file.close()
@@ -66,7 +66,7 @@ def log_listening():
         for line in file:
             data = line.strip().split(",")
 
-            if len(data) == 3:
+            if len(data) == 3 and data[0] != "Song ID":
                 listening.append(data)
 
         file.close()

@@ -146,7 +146,7 @@ def add_song():
                     for line in file:
                         data = line.strip().split(",")
 
-                        if len(data) >= 2:
+                        if len(data) >= 2 and data[0] != "Playlist ID":
                             valid_playlists.append(data)
 
             if len(valid_playlists) > 0:

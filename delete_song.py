@@ -31,7 +31,7 @@ def delete_song():
     for line in songs:
         data = line.strip().split(",")
 
-        if data[0].upper() == song_id:
+        if len(data) == 5 and data[0].upper() == song_id:
 
             found = True
 
@@ -78,7 +78,10 @@ def delete_song():
         for line in records:
             data = line.strip().split(",")
 
-            if data[0].upper() != song_id:
+            if len(data) == 3 and data[0] != "Song ID":
+                if data[0].upper() != song_id:
+                    remaining_records.append(line)
+            else:
                 remaining_records.append(line)
 
         with open(listening_file, "w", encoding="utf-8") as file:
