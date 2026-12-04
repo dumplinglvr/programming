@@ -10,6 +10,7 @@ folder = os.path.dirname(os.path.abspath(__file__))
 
 song_file = os.path.join(folder, "songs.txt")
 playlist_file = os.path.join(folder, "playlists.txt")
+listening_file = os.path.join(folder, "listening.txt")
 
 CARD_WIDTH = 46
 
@@ -207,7 +208,7 @@ def add_song():
             if new_playlist_line != "":
                 with open(playlist_file, "a") as file:
                     file.write(new_playlist_line)
-
+    
             # Save song information
             with open(song_file, "a") as file:
                 file.write(
@@ -217,7 +218,10 @@ def add_song():
                     genre + "," +
                     playlist_id + "\n"
                 )
-
+            # Save default listening activity
+            with open(listening_file, "a") as file:
+                file.write(song_id + ",0,0\n")
+                
             print()
             print("♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫")
             print("✔ Added to your library!")

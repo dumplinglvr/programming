@@ -230,7 +230,7 @@ def log_listening():
         print("Playlist:".ljust(20) + playlist_name)
         print("Song:".ljust(20) + selected_song[1])
         print("Total plays:".ljust(20) + str(new_play_count))
-        print("Previous rating:".ljust(20) + old_rating + "/5")
+        print("Previous rating:".ljust(20) + str(old_rating) + "/5")
         print("New rating:".ljust(20) + str(new_rating) + "/5")
               
         print("-" * WIDTH)
