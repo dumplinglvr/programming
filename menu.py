@@ -8,6 +8,7 @@ from update_song import update_song
 from display_playlist import display_playlist
 from delete_song import delete_song
 from log_listening import log_listening
+from mood_recommendations import mood_recommendations
 
 # FIXED WIDTH
 WIDTH = 80
@@ -88,7 +89,7 @@ def main():
                 print("d")
 
             case "8":
-                print("mood_recommendations")
+                mood_recommendations()
 
             case "9":
                 print("music_battle")

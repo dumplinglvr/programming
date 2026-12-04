@@ -194,12 +194,13 @@ def add_song():
 
             # Select playlist mood
             print("\nSelect a mood for your playlist:")
-            print("[1] Happy")
-            print("[2] Sad")
-            print("[3] Relaxed")
-            print("[4] Energetic")
-            print("[5] Focused")
-            print("[6] Heartbroken")
+            print("[1] ☀ Happy")
+            print("[2] 🌧 Sad")
+            print("[3] 🌙 Relaxed")
+            print("[4] 🔥 Energetic")
+            print("[5] 📚 Focused")
+            print("[6] 💔 Heartbroken")
+            print("[7] 💭 Other Mood ")
 
             mood_options = {
                 "1": "Happy",
@@ -211,14 +212,43 @@ def add_song():
             }
 
             while True:
-
-                mood_choice = input("\nEnter mood choice (1-6): ").strip()
+                mood_choice = input("\nEnter mood choice (1-7): ").strip()
 
                 if mood_choice in mood_options:
                     playlist_mood = mood_options[mood_choice]
                     break
 
-                print("✘ Invalid choice! Please select 1-6.")
+                elif mood_choice == "7":
+                    print("\nSelect your mood:")
+                    print("[1] 😰 Anxious")
+                    print("[2] 😴 Sleepy")
+                    print("[3] 😫 Stressed")
+                    print("[4] 😐 Bored")
+                    print("[5] 💪 Motivated")
+                    print("[6] 🤩 Excited")
+
+                    other_moods = {
+                        "1": "Anxious",
+                        "2": "Sleepy",
+                        "3": "Stressed",
+                        "4": "Bored",
+                        "5": "Motivated",
+                        "6": "Excited"
+                    }
+
+                    while True:
+                        other_choice = input("\nEnter mood choice (1-6): ").strip()
+
+                        if other_choice in other_moods:
+                            playlist_mood = other_moods[other_choice]
+                            break
+                        else:
+                            print("✘ Invalid choice! Please select 1-6.")
+
+                break
+
+            else:
+                print("✘ Invalid choice! Please select 1-7.")
         
             playlist_id = get_next_id(playlist_file, "P")
 
