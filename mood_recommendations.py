@@ -32,22 +32,6 @@ other_moods = {
     "6": "Excited"
 }
 
-# Mood and genre matching
-mood_genres = {
-    "Happy": ["Pop", "Dance", "Disco"],
-    "Sad": ["R&B", "Acoustic", "Ballad"],
-    "Relaxed": ["Lo-fi", "Jazz", "Ambient"],
-    "Energetic": ["Rock", "EDM", "Hip-hop"],
-    "Focused": ["Classical", "Instrumental"],
-    "Heartbroken": ["R&B", "Ballad", "Acoustic"],
-    "Anxious": ["Lo-fi", "Ambient", "Classical"],
-    "Sleepy": ["Ambient", "Acoustic", "Lo-fi"],
-    "Stressed": ["Lo-fi", "Classical", "Ambient"],
-    "Bored": ["Pop", "Dance", "Hip-hop"],
-    "Motivated": ["Pop", "Rock", "Hip-hop"],
-    "Excited": ["Dance", "Pop", "EDM"]
-}
-
 # Positive mood suggestions
 positive_mood_suggestions = {
     "Sad": ["Happy", "Relaxed"],
@@ -60,8 +44,6 @@ positive_mood_suggestions = {
 
 def display_recommendations(selected_mood):
 
-    selected_genres = mood_genres[selected_mood]
-
     # Read playlist information
     playlists = {}
 
@@ -71,7 +53,7 @@ def display_recommendations(selected_mood):
                 data = line.strip().split(",")
 
                 if len(data) == 3 and data[0] != "Playlist ID":
-                    playlists[data[0]] = data[1]
+                    playlists[data[0]] = [data[1], data[2]]
 
     except FileNotFoundError:
         print("Playlist file not found.")
@@ -98,7 +80,7 @@ def display_recommendations(selected_mood):
         print("Listening file not found.")
         return
 
-    # Read song information and match genres
+    # Read song information and match playlist moods
     recommendations = []
 
     try:
@@ -114,7 +96,7 @@ def display_recommendations(selected_mood):
                     genre = data[3]
                     playlist_id = data[4]
 
-                    if genre.lower() in [g.lower() for g in selected_genres]:
+                    if playlist_id in playlists and playlists[playlist_id][1].lower() == selected_mood.lower():
 
                         play_count = 0
                         rating = 0
@@ -125,9 +107,7 @@ def display_recommendations(selected_mood):
 
                         score = 3 + rating + (play_count // 5)
 
-                        playlist_name = playlists.get(
-                            playlist_id, "No Playlist"
-                        )
+                        playlist_name = playlists[playlist_id][0]
 
                         recommendations.append([
                             title, artist, genre, playlist_name,
