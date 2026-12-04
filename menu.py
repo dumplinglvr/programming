@@ -2,6 +2,7 @@
 MOODIFY - Music Playlist Manager
 
 """
+
 from add_song import add_song
 from update_song import update_song
 from display_playlist import display_playlist
@@ -24,7 +25,7 @@ def show_menu():
     print()
     print(("╔" + "═" * BOX + "╗").center(WIDTH))
     print(("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
-    print(("║" + "YOUR PERSONAL MUSIC UNIVERSE".center(BOX) + "║").center(WIDTH))
+    print(("║" + "YOUR MOOD · YOUR MUSIC".center(BOX) + "║").center(WIDTH))
     print(("╚" + "═" * BOX + "╝").center(WIDTH))
     show_line()
 

@@ -50,7 +50,7 @@ def log_listening():
         for line in file:
             data = line.strip().split(",")
 
-            if len(data) == 2 and data[0] != "Playlist ID":
+            if len(data) == 3 and data[0] != "Playlist ID":
                 playlists.append(data)
 
         file.close()

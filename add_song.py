@@ -79,7 +79,7 @@ def card_line(text):
     print("║ " + text.ljust(CARD_WIDTH - 2) + " ║")
 
 
-def show_song_card(song_id, song_title, artist, genre, playlist_name):
+def show_song_card(song_id, song_title, artist, genre, playlist_name, playlist_mood):
     print()
     print("╔" + "═" * CARD_WIDTH + "╗")
     card_line("♫ NEW SONG PREVIEW")
@@ -89,6 +89,7 @@ def show_song_card(song_id, song_title, artist, genre, playlist_name):
     card_line("Artist   : " + artist)
     card_line("Genre    : " + genre)
     card_line("Playlist : " + playlist_name)
+    card_line("Mood     : " + playlist_mood)
     print("╚" + "═" * CARD_WIDTH + "╝")
 
 
@@ -134,6 +135,7 @@ def add_song():
         # Defaults (song has no playlist)
         playlist_id = "None"
         playlist_name = "None"
+        playlist_mood = "None"
         new_playlist_line = ""   # only saved if the user confirms the song
 
         # OPTION 1: Existing playlist
@@ -146,7 +148,7 @@ def add_song():
                     for line in file:
                         data = line.strip().split(",")
 
-                        if len(data) >= 2 and data[0] != "Playlist ID":
+                        if len(data) >= 3 and data[0] != "Playlist ID":
                             valid_playlists.append(data)
 
             if len(valid_playlists) > 0:
@@ -168,6 +170,7 @@ def add_song():
                 selected = valid_playlists[int(selected_number) - 1]
                 playlist_id = selected[0]
                 playlist_name = selected[1]
+                playlist_mood = selected[2]
 
                 print("✔ Playlist selected:", playlist_name)
 
@@ -189,10 +192,45 @@ def add_song():
 
                 playlist_name = input("Enter playlist name: ").strip().title()
 
-            playlist_id = get_next_id(playlist_file, "P")
-            new_playlist_line = playlist_id + "," + playlist_name + "\n"
+            # Select playlist mood
+            print("\nSelect a mood for your playlist:")
+            print("[1] Happy")
+            print("[2] Sad")
+            print("[3] Relaxed")
+            print("[4] Energetic")
+            print("[5] Focused")
+            print("[6] Heartbroken")
 
+            mood_options = {
+                "1": "Happy",
+                "2": "Sad",
+                "3": "Relaxed",
+                "4": "Energetic",
+                "5": "Focused",
+                "6": "Heartbroken"
+            }
+
+            while True:
+
+                mood_choice = input("\nEnter mood choice (1-6): ").strip()
+
+                if mood_choice in mood_options:
+                    playlist_mood = mood_options[mood_choice]
+                    break
+
+                print("✘ Invalid choice! Please select 1-6.")
+        
+            playlist_id = get_next_id(playlist_file, "P")
+
+            # Prepare playlist record
+            new_playlist_line = (
+                playlist_id + "," +
+                playlist_name + "," +
+                playlist_mood + "\n"
+            )
+            
             print("✔ New playlist ready:", playlist_name, "(" + playlist_id + ")")
+            print("✔ Playlist mood:", playlist_mood)
 
         # OPTION 3: Skip playlist
         else:
@@ -200,7 +238,7 @@ def add_song():
 
         # STEP 3: Confirm
         step_header(3, 3, "Confirm")
-        show_song_card(song_id, song_title, artist, genre, playlist_name)
+        show_song_card(song_id, song_title, artist, genre, playlist_name, playlist_mood)
 
         if ask_yes_no("Save this song? (Y/N): "):
 

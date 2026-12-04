@@ -1,9 +1,7 @@
 """
 
 MOODIFY PLAYLIST RECORD
-Playlist ID, Playlist Name
+Playlist ID, Playlist Name, Mood
 
 """
 
-P001,Skamdk
-P002,Asjdas

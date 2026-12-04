@@ -1,2 +1,8 @@
-S002,3,4
-S003,8,3
+"""
+
+MOODIFY LISTENING RECORD
+Song ID, Play Count, Rating
+
+"""
+
+
