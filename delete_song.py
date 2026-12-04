@@ -1,5 +1,6 @@
 """
 MOODIFY - Delete Song
+
 """
 
 import os
@@ -18,7 +19,7 @@ def delete_song():
         print("Song file not found!")
         return
 
-    song_id = input("Enter Song ID: ").strip().upper()
+    song_id = input("Enter Song ID To Delete: ").strip().upper()
 
     # Read songs
     with open(song_file, "r", encoding="utf-8") as file:

@@ -1,2 +1,9 @@
+"""
+
+MOODIFY PLAYLIST RECORD
+Playlist ID, Playlist Name
+
+"""
+
 P001,21
 P002,Hello
