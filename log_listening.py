@@ -316,7 +316,7 @@ def log_listening():
 
         # Save changes
         try:
-            file = open(listening_file, "w")
+            file = open(listening_file, "a")
 
             for record in listening:
                 file.write(",".join(record) + "\n")
