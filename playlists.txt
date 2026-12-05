@@ -1,2 +1,10 @@
-P001,21
-P002,Hello
+"""
+
+MOODIFY PLAYLIST RECORD
+Playlist ID, Playlist Name, Playlist Type
+
+"""
+
+P001,Study Time,Study
+P002,Gym Motivation,Workout
+P003,Night Drive,Road Trip

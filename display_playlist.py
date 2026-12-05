@@ -3,7 +3,7 @@ MOODIFY - Display Playlist
 
 """
 import os
-WIDTH = 80
+WIDTH = 95
 
 # get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +26,7 @@ def display_playlist():
         with open(playlist_file, "r") as file:
             for line in file:
                 data = line.strip().split(",")
-                if len(data) >= 2:
+                if len(data) == 3 and data[0] != "Playlist ID":
                     playlists.append(data)
 
     #check if there are any playlists
@@ -65,6 +65,7 @@ def display_playlist():
                 
             else:
                 break
+            
             user_input = input("Enter playlist number: ").strip()
 
         #get the selected playlist
@@ -80,7 +81,9 @@ def display_playlist():
 
             for line in file:
                 data = line.strip().split(",")
-                listening[data[0]] = [data[1], data[2]]
+
+                if len(data) == 3 and data[0] != "Song ID":
+                    listening[data[0]] = [data[1], data[2]]
 
             file.close()
 
@@ -93,8 +96,9 @@ def display_playlist():
         for line in file:
             data = line.strip().split(",")
 
-            if data[4] == playlist_id:
-                songs.append(data)
+            if len(data) == 6 and data[0] != "Song ID":
+                if data[4] == playlist_id:
+                    songs.append(data)
 
         file.close()
 
