@@ -23,13 +23,7 @@ def delete_song():
         print("Returning to Main Menu...")
         return
 
-<<<<<<< HEAD
     # Read all songs
-=======
-    song_id = input("Enter Song ID To Delete: ").strip().upper()
-
-    # Read songs
->>>>>>> 2cf83ebae5226209b757e48eabdcc79c794a5be3
     with open(song_file, "r", encoding="utf-8") as file:
         songs = file.readlines()
 
@@ -38,12 +32,8 @@ def delete_song():
 
     for line in songs:
 
-<<<<<<< HEAD
         if line.strip():
             data = line.strip().split(",")
-=======
-        if len(data) == 5 and data[0].upper() == song_id:
->>>>>>> 2cf83ebae5226209b757e48eabdcc79c794a5be3
 
             if len(data) >= 2:
                 available_songs.append((line, data))
@@ -140,14 +130,7 @@ def delete_song():
 
             data = line.strip().split(",")
 
-<<<<<<< HEAD
             if data[0].strip().upper() != song_id:
-=======
-            if len(data) == 3 and data[0] != "Song ID":
-                if data[0].upper() != song_id:
-                    remaining_records.append(line)
-            else:
->>>>>>> 2cf83ebae5226209b757e48eabdcc79c794a5be3
                 remaining_records.append(line)
 
         # Save updated listening records
