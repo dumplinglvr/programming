@@ -34,11 +34,17 @@ def delete_song():
 
         for line in songs:
 
-            if line.strip():
-                data = line.strip().split(",")
+            if not line.strip():
+                continue
 
-                if len(data) >= 2:
-                    available_songs.append((line, data))
+            data = line.strip().split(",")
+
+            # Skip header
+            if data[0].strip().upper() == "SONG ID":
+                continue
+
+            if len(data) >= 5:
+                available_songs.append((line, data))
 
         # Check whether songs are available
         if not available_songs:

@@ -75,7 +75,7 @@ def load_records():
 
             data = line.split(",")
 
-            if len(data) >= 5:
+            if len(data) >= 6:
                 records.append(data)
             else:
                 records.append(line)

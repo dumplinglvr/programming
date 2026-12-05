@@ -1,7 +1,10 @@
 """
 
 MOODIFY PLAYLIST RECORD
-Playlist ID, Playlist Name, Mood
+Playlist ID, Playlist Name, Playlist Type
 
 """
-P001,Blackpink,Heartbroken
+
+P001,Study Time,Study
+P002,Gym Motivation,Workout
+P003,Night Drive,Road Trip
