@@ -66,13 +66,15 @@ def select_mood():
 
         elif choice == "7":
 
-            print("\nSelect your mood:")
-            print("[1] 😰 Anxious")
-            print("[2] 😴 Sleepy")
-            print("[3] 😫 Stressed")
-            print("[4] 😐 Bored")
-            print("[5] 💪 Motivated")
-            print("[6] 🤩 Excited")
+            print()
+            print("Other Mood".center(WIDTH))
+            print()
+            print("[1] 😰 Anxious".ljust(20).center(WIDTH))
+            print("[2] 😴 Sleepy".ljust(20).center(WIDTH))
+            print("[3] 😫 Stressed".ljust(20).center(WIDTH))
+            print("[4] 😐 Bored".ljust(20).center(WIDTH))
+            print("[5] 💪 Motivated".ljust(20).center(WIDTH))
+            print("[6] 🤩 Excited".ljust(20).center(WIDTH))
 
             while True:
                 other_choice = input("\nChoose your mood (1-6): ").strip()
@@ -80,10 +82,10 @@ def select_mood():
                 if other_choice in other_moods:
                     return other_moods[other_choice]
 
-                print("Invalid choice! Please select 1-6.")
+                print("\n✘ Invalid choice! Please select 1-6.")
 
         else:
-            print("Invalid choice! Please select 1-7.")
+            print("\n✘ Invalid choice! Please select 1-7.")
 
 
 # Get playlist types from playlists.txt
@@ -106,7 +108,7 @@ def get_playlist_types():
                         playlist_types.append(playlist_type)
 
     except FileNotFoundError:
-        print("Playlist file not found.")
+        print("\n✘ Playlist file not found.")
 
     return playlist_types
 
@@ -117,7 +119,7 @@ def select_playlist_type():
     playlist_types = get_playlist_types()
 
     if len(playlist_types) == 0:
-        print("\nNo playlist types available.")
+        print("\n✘ No playlist types available.")
         return None
 
     print("\nAvailable playlist types:")
@@ -135,7 +137,7 @@ def select_playlist_type():
             if 1 <= choice <= len(playlist_types):
                 return playlist_types[choice - 1]
 
-        print("Invalid choice! Please select a valid option.")
+        print("\n✘ Invalid choice! Please select a valid option.")
 
 
 # Display recommendations
@@ -154,7 +156,7 @@ def display_recommendations(selected_mood=None, selected_type=None):
 
     except FileNotFoundError:
         if selected_type is not None:
-            print("Playlist file not found.")
+            print("\n✘ Playlist file not found.")
             return
 
     # Read listening information
@@ -176,7 +178,7 @@ def display_recommendations(selected_mood=None, selected_type=None):
                         continue
 
     except FileNotFoundError:
-        print("Listening file not found.")
+        print("\n✘ Listening file not found.")
         return
 
     # Read song information
@@ -236,12 +238,12 @@ def display_recommendations(selected_mood=None, selected_type=None):
                         ])
 
     except FileNotFoundError:
-        print("Song file not found.")
+        print("\n✘ Song file not found.")
         return
 
     # Check recommendations
     if len(recommendations) == 0:
-        print("\nSorry! No songs match your selected preferences.")
+        print("\n✘ Sorry! No songs match your selected preferences.")
         return
 
     recommendations.sort(key=lambda song: song[8], reverse=True)
@@ -267,7 +269,7 @@ def display_recommendations(selected_mood=None, selected_type=None):
 
     # Display recommendations
     print()
-    print("Mood Recommendations")
+    print("Mood Recommendations".center(WIDTH))
     print("-" * WIDTH)
 
     print(
@@ -344,17 +346,19 @@ def suggest_positive_mood(selected_mood, selected_type=None):
     if selected_mood not in positive_mood_suggestions:
         return
 
-    print("\nFeeling like changing your mood?")
+    print()
+    print("Feeling like changing your mood?".center(WIDTH))
+    print()
 
     suggestions = positive_mood_suggestions[selected_mood]
 
     for i in range(len(suggestions)):
-        print("[" + str(i + 1) + "] " + suggestions[i])
+        print(("[" + str(i + 1) + "] " + suggestions[i]).ljust(30).center(WIDTH))
 
     # Stay option
     stay_choice = len(suggestions) + 1
 
-    print("[" + str(stay_choice) + "] Stay with my current mood")
+    print(("[" + str(stay_choice) + "] Stay with my current mood").ljust(30).center(WIDTH))
 
     while True:
         change_choice = input("\nChoose an option: ").strip()
@@ -378,7 +382,7 @@ def suggest_positive_mood(selected_mood, selected_type=None):
                 print("\nContinue enjoying your current mood!")
                 break
 
-        print("Invalid choice! Please select a valid option.")
+        print("\n✘ Invalid choice! Please select a valid option.")
 
 # Ask whether to refresh recommendations
 def refresh_recommendations():
@@ -396,7 +400,7 @@ def refresh_recommendations():
             return False
 
         else:
-            print("Invalid choice! Please enter Y or N.")
+            print("\n✘ Invalid choice! Please enter Y or N.")
             
 # Main recommendation function
 def mood_recommendations():
@@ -416,7 +420,7 @@ def mood_recommendations():
         print("│  [4] Back to Main Menu              │".center(WIDTH))
         print("└─────────────────────────────────────┘".center(WIDTH))
 
-        choice = input("\nChoose an option (1-4): ").strip()
+        choice = input("\nChoose a method (1-4): ").strip()
 
         if choice == "1":
 
@@ -460,7 +464,7 @@ def mood_recommendations():
             break
 
         else:
-            print("Invalid choice! Please select 1-4.")
+            print("\n✘ Invalid choice! Please select 1-4.")
             continue
 
         # Ask whether to refresh recommendations
