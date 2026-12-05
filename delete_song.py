@@ -107,8 +107,11 @@ def delete_song():
         if confirm == "N":
 
             print("\nDeletion cancelled!")
+            print("Returning to Main Menu...")
+            return
 
         else:
+        
 
             # Remove selected song
             remaining_songs = []
@@ -117,7 +120,7 @@ def delete_song():
 
                 data = line.strip().split(",")
 
-                if not data or data[0].strip().upper() != song_id:
+                if data[0].strip().upper() != song_id:
                     remaining_songs.append(line)
 
             # Save updated songs.txt
@@ -138,7 +141,7 @@ def delete_song():
 
                     data = line.strip().split(",")
 
-                    if not data or data[0].strip().upper() != song_id:
+                    if data[0].strip().upper() != song_id:
                         remaining_records.append(line)
 
                 # Save updated listening records
