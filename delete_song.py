@@ -31,7 +31,7 @@ def delete_song():
     for line in songs:
         data = line.strip().split(",")
 
-        if len(data) == 5 and data[0].upper() == song_id:
+        if len(data) == 6 and data[0].upper() == song_id:
 
             found = True
 

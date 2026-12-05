@@ -11,7 +11,7 @@ from log_listening import log_listening
 from mood_recommendations import mood_recommendations
 
 # FIXED WIDTH
-WIDTH = 80
+WIDTH = 120
 INDENT = 5
 
 # LINE
@@ -24,10 +24,10 @@ BOX = 35
 def show_menu():
 
     print()
-    print(("╔" + "═" * BOX + "╗").center(WIDTH))
-    print(("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
-    print(("║" + "YOUR MOOD · YOUR MUSIC".center(BOX) + "║").center(WIDTH))
-    print(("╚" + "═" * BOX + "╝").center(WIDTH))
+    print(" " * 2 + ("╔" + "═" * BOX + "╗").center(WIDTH))
+    print(" " * 2 +("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
+    print(" " * 2 +("║" + "YOUR MOOD · YOUR MUSIC".center(BOX) + "║").center(WIDTH))
+    print(" " * 2 +("╚" + "═" * BOX + "╝").center(WIDTH))
     show_line()
 
     print()

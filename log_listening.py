@@ -20,7 +20,7 @@ print("Listening file location:", listening_file)
 def log_listening():
     
     print()
-    print("=" * 15 + " ≡ LISTENING TRACKER ≡ " + "=" * 15)
+    print("=" * 15 + " ► LISTENING TRACKER ► " + "=" * 15)
     print()
 
     songs = []
@@ -34,7 +34,7 @@ def log_listening():
         for line in file:
             data = line.strip().split(",")
  
-            if len(data) == 5 and data[0] != "Song ID":
+            if len(data) == 6 and data[0] != "Song ID":
                 songs.append(data)
                          
         file.close()
