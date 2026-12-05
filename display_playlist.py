@@ -62,9 +62,6 @@ def display_playlist():
 
             elif int(user_input) < 1 or int(user_input) > len(playlists):
                 print("Invalid number. Please select a valid playlist number.")
-
-            elif int(user_input) == 0:
-                print("Input cannot be empty. Please select a valid playlist number.")
                 
             else:
                 break
