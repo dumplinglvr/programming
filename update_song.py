@@ -52,10 +52,11 @@ def load_playlists():
             for line in file:
                 data = line.strip().split(",")
 
-                if len(data) >= 2 and data[0] != "Playlist ID":
+                if len(data) >= 2:
                     playlists.append(data)
 
     return playlists
+
 
 def load_records():
     
@@ -74,7 +75,7 @@ def load_records():
 
             data = line.split(",")
 
-            if len(data) >= 5:
+            if len(data) >= 6:
                 records.append(data)
             else:
                 records.append(line)
@@ -191,47 +192,32 @@ def update_song():
     playlists = load_playlists()
     records = load_records()
 
+    # STEP 1: Choose playlist
+    step_header(1, 3, "Choose Playlist")
 
-    # STEP 1: Choose playlist (repeat until the chosen playlist has songs)
-    while True:
+    show_playlist_list(playlists, "Unassigned songs (no playlist)")
 
-        step_header(1, 3, "Choose Playlist")
+    selected_number = ask_number("\nEnter playlist number: ", len(playlists) + 1)
 
-        show_playlist_list(playlists, "Unassigned songs (no playlist)")
-        print("[" + str(len(playlists) + 2) + "] Back to Main Menu")
+    if selected_number == len(playlists) + 1:
+        playlist_id = "None"
+        playlist_name = "Unassigned songs"
+    else:
+        playlist_id = playlists[selected_number - 1][0]
+        playlist_name = playlists[selected_number - 1][1]
 
-        selected_number = ask_number(
-            "\nEnter playlist number: ", len(playlists) + 2
-        )
+    print("✔ Playlist selected:", playlist_name)
 
-        # Last option: Back to Main Menu
-        if selected_number == len(playlists) + 2:
-            print("\nReturning to Main Menu...")
-            return
+    # Find songs in the selected playlist
+    found_songs = []
 
-        # Get selected playlist information
-        if selected_number == len(playlists) + 1:
-            playlist_id = "None"
-            playlist_name = "Unassigned songs"
-        else:
-            playlist_id = playlists[selected_number - 1][0]
-            playlist_name = playlists[selected_number - 1][1]
+    for record in records:
+        if isinstance(record, list) and record[4] == playlist_id:
+            found_songs.append(record)
 
-        # Find songs in the selected playlist
-        found_songs = []
-
-        for record in records:
-            if isinstance(record, list) and len(record) >= 5:
-                if record[4] == playlist_id:
-                    found_songs.append(record)
-
-        # Check whether the selected playlist contains songs
-        if len(found_songs) == 0:
-            print("\n✘ No songs found in this playlist. Please choose another playlist.")
-
-        else:
-            print("\n✔ Playlist selected:", playlist_name)
-            break
+    if len(found_songs) == 0:
+        print("\n✘ No songs found in this playlist.")
+        return
 
     # Sort songs alphabetically by title
     found_songs.sort(key=lambda song: song[1].lower())
