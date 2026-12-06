@@ -1,0 +1,205 @@
+"""
+MOODIFY - Music Playlist Manager
+
+"""
+
+import os
+
+# Get folder location
+folder = os.path.dirname(os.path.abspath(__file__))
+
+song_file = os.path.join(folder, "songs.txt")
+playlist_file = os.path.join(folder, "playlists.txt")
+listening_file = os.path.join(folder, "listening.txt")
+
+# Read music data
+def load_music_data():
+
+    songs = []
+    playlists = []
+    listening_history = []
+
+    # Read songs
+    with open(song_file, "r") as file:
+        inside_comment = False
+
+        for line in file:
+            line = line.strip()
+
+            if '"""' in line:
+                inside_comment = not inside_comment
+                continue
+            
+            record = line.split(",")
+
+            if len(record) == 6:
+                songs.append(record)
+
+    # Read playlists
+    with open(playlist_file, "r") as file:
+        inside_comment = False
+
+        for line in file:
+            line = line.strip()
+
+            if '"""' in line:
+                inside_comment = not inside_comment
+                continue
+
+            record = line.split(",")
+
+            if len(record) == 3:
+                playlists.append(record)
+
+    # Read listening history
+    with open(listening_file, "r") as file:
+        inside_comment = False
+
+        for line in file:
+            line = line.strip()
+
+            if '"""' in line:
+                inside_comment = not inside_comment
+                continue
+            
+            record = line.split(",")
+
+            if len(record) == 3:
+                listening_history.append(record)
+
+    return songs, playlists, listening_history
+
+from add_song import add_song
+from update_song import update_song
+from display_playlist import display_playlist
+from delete_song import delete_song
+from log_listening import log_listening
+from mood_recommendations import mood_recommendations
+
+# FIXED WIDTH
+WIDTH = 120
+INDENT = 5
+
+# LINE
+def show_line():
+    print("_" * WIDTH)
+# BOX
+BOX = 35
+
+def show_statistics():
+
+    songs, playlists, listening_history = load_music_data()
+
+    total_songs = len(songs)
+    total_playlists = len(playlists)
+    total_plays = sum(int(record[1]) for record in listening_history)
+
+    if total_plays >= 500:
+        milestone = "Music Legend"
+    elif total_plays >= 100:
+        milestone = "Music Addict"
+    elif total_plays >= 50:
+        milestone = "Dedicated Listener"
+    elif total_plays >= 25:
+        milestone = "Music Explorer"
+    elif total_plays >= 10:
+        milestone = "First Listener"
+    else:
+        milestone = "Beginner"
+
+    print()
+    print(" " * 2 + (f"♫ {total_songs} songs  ·  "
+      f"{total_playlists} playlists  ·  "
+      f"{total_plays} plays ♪").center(WIDTH))
+
+    print(" " * 2 +(f"Current Milestone: {milestone}").center(WIDTH))
+    
+# MAIN MENU
+def show_menu():
+
+    print()
+    print(" " * 2 + ("╔" + "═" * BOX + "╗").center(WIDTH))
+    print(" " * 2 +("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
+    print(" " * 2 +("║" + "YOUR MOOD · YOUR MUSIC".center(BOX) + "║").center(WIDTH))
+    print(" " * 2 +("╚" + "═" * BOX + "╝").center(WIDTH))
+
+    # Display music statistics
+    show_statistics()
+    show_line()
+
+    print()
+    print("  MAIN MENU".center(WIDTH))
+    print()
+
+    print(" " * INDENT + ("[1] ♫ Add New Song".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[2] ✎ Update Song".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[3] ✖ Delete Song".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[4] ► Log Listening Activity".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[5] ≡ Display Playlist".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[6] ▣ Listening Summary".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[7] ⇩ Export Summary".ljust(30)).center(WIDTH - 7))
+    
+    show_line()
+    print()
+    print("    SPECIAL FEATURES".center(WIDTH))
+    print()
+
+    print(" " * INDENT + ("[8] ☺ Mood Recommendations".ljust(30)).center(WIDTH - 7))
+    print(" " * INDENT + ("[9] ⚑ Music Battle".ljust(30)).center(WIDTH - 7))
+    
+    show_line()
+    print()
+    print(" " * INDENT + ("[10] ✕ Exit".ljust(30)).center(WIDTH - 7))
+    print()
+        
+# MAIN PROGRAM
+def main():
+    
+    while True:
+
+        show_menu()
+
+        choice = input("Enter your choice: ")
+        choice = choice.upper()
+
+        match choice:
+
+            case "1":
+                add_song()
+
+            case "2":
+                update_song()
+
+            case "3":
+                delete_song()
+
+            case "4":
+                log_listening()
+
+            case "5":
+                display_playlist()
+
+            case "6":
+                print("c")
+
+            case "7":
+                print("d")
+
+            case "8":
+                mood_recommendations()
+
+            case "9":
+                print("music_battle")
+
+            case "10" :
+                print("\nThank you for using Moodify!")
+                break
+
+            case _:
+                print("\nInvalid choice. Please try again")
+
+#START THE PROGRAM
+main()
+
+            
+    
