@@ -2,16 +2,14 @@
 MOODIFY - Music Playlist Manager
 
 """
-
 from add_song import add_song
 from update_song import update_song
 from display_playlist import display_playlist
 from delete_song import delete_song
 from log_listening import log_listening
-from mood_recommendations import mood_recommendations
 
 # FIXED WIDTH
-WIDTH = 120
+WIDTH = 80
 INDENT = 5
 
 # LINE
@@ -24,10 +22,10 @@ BOX = 35
 def show_menu():
 
     print()
-    print(" " * 2 + ("╔" + "═" * BOX + "╗").center(WIDTH))
-    print(" " * 2 +("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
-    print(" " * 2 +("║" + "YOUR MOOD · YOUR MUSIC".center(BOX) + "║").center(WIDTH))
-    print(" " * 2 +("╚" + "═" * BOX + "╝").center(WIDTH))
+    print(("╔" + "═" * BOX + "╗").center(WIDTH))
+    print(("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
+    print(("║" + "YOUR PERSONAL MUSIC UNIVERSE".center(BOX) + "║").center(WIDTH))
+    print(("╚" + "═" * BOX + "╝").center(WIDTH))
     show_line()
 
     print()
@@ -89,7 +87,7 @@ def main():
                 print("d")
 
             case "8":
-                mood_recommendations()
+                print("mood_recommendations")
 
             case "9":
                 print("music_battle")
