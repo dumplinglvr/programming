@@ -33,8 +33,8 @@ def delete_song():
     for line in songs:
 
         if len(data) == 6 and data[0].upper() == song_id:
-        if line.strip():
-            data = line.strip().split(",")
+            if line.strip():
+                data = line.strip().split(",")
 
             if len(data) >= 2:
                 available_songs.append((line, data))
