@@ -2,82 +2,14 @@
 MOODIFY - Music Playlist Manager
 
 """
-
-import os
-
-# Get folder location
-folder = os.path.dirname(os.path.abspath(__file__))
-
-song_file = os.path.join(folder, "songs.txt")
-playlist_file = os.path.join(folder, "playlists.txt")
-listening_file = os.path.join(folder, "listening.txt")
-
-# Read music data
-def load_music_data():
-
-    songs = []
-    playlists = []
-    listening_history = []
-
-    # Read songs
-    with open(song_file, "r") as file:
-        inside_comment = False
-
-        for line in file:
-            line = line.strip()
-
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
-            
-            record = line.split(",")
-
-            if len(record) == 6:
-                songs.append(record)
-
-    # Read playlists
-    with open(playlist_file, "r") as file:
-        inside_comment = False
-
-        for line in file:
-            line = line.strip()
-
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
-
-            record = line.split(",")
-
-            if len(record) == 3:
-                playlists.append(record)
-
-    # Read listening history
-    with open(listening_file, "r") as file:
-        inside_comment = False
-
-        for line in file:
-            line = line.strip()
-
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
-            
-            record = line.split(",")
-
-            if len(record) == 3:
-                listening_history.append(record)
-
-    return songs, playlists, listening_history
-
 from add_song import add_song
 from update_song import update_song
 from display_playlist import display_playlist
 from delete_song import delete_song
 from log_listening import log_listening
-from mood_recommendations import mood_recommendations
 
 # FIXED WIDTH
-WIDTH = 120
+WIDTH = 80
 INDENT = 5
 
 # LINE
@@ -86,45 +18,14 @@ def show_line():
 # BOX
 BOX = 35
 
-def show_statistics():
-
-    songs, playlists, listening_history = load_music_data()
-
-    total_songs = len(songs)
-    total_playlists = len(playlists)
-    total_plays = sum(int(record[1]) for record in listening_history)
-
-    if total_plays >= 500:
-        milestone = "Music Legend"
-    elif total_plays >= 100:
-        milestone = "Music Addict"
-    elif total_plays >= 50:
-        milestone = "Dedicated Listener"
-    elif total_plays >= 25:
-        milestone = "Music Explorer"
-    elif total_plays >= 10:
-        milestone = "First Listener"
-    else:
-        milestone = "Beginner"
-
-    print()
-    print(" " * 2 + (f"♫ {total_songs} songs  ·  "
-      f"{total_playlists} playlists  ·  "
-      f"{total_plays} plays ♪").center(WIDTH))
-
-    print(" " * 2 +(f"Current Milestone: {milestone}").center(WIDTH))
-    
 # MAIN MENU
 def show_menu():
 
     print()
-    print(" " * 2 + ("╔" + "═" * BOX + "╗").center(WIDTH))
-    print(" " * 2 +("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
-    print(" " * 2 +("║" + "YOUR MOOD · YOUR MUSIC".center(BOX) + "║").center(WIDTH))
-    print(" " * 2 +("╚" + "═" * BOX + "╝").center(WIDTH))
-
-    # Display music statistics
-    show_statistics()
+    print(("╔" + "═" * BOX + "╗").center(WIDTH))
+    print(("║" + "♫ MOODIFY ♪".center(BOX) + "║").center(WIDTH))
+    print(("║" + "YOUR PERSONAL MUSIC UNIVERSE".center(BOX) + "║").center(WIDTH))
+    print(("╚" + "═" * BOX + "╝").center(WIDTH))
     show_line()
 
     print()
@@ -186,7 +87,7 @@ def main():
                 print("d")
 
             case "8":
-                mood_recommendations()
+                print("mood_recommendation")
 
             case "9":
                 print("music_battle")
@@ -197,6 +98,7 @@ def main():
 
             case _:
                 print("\nInvalid choice. Please try again")
+
 
 #START THE PROGRAM
 main()
