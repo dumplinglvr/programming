@@ -5,6 +5,7 @@ MOODIFY - Mood Recommendation
 
 import os
 import textwrap
+import random
 
 WIDTH = 120
 
@@ -14,6 +15,87 @@ folder = os.path.dirname(os.path.abspath(__file__))
 song_file = os.path.join(folder, "songs.txt")
 playlist_file = os.path.join(folder, "playlists.txt")
 listening_file = os.path.join(folder, "listening.txt")
+
+# Read music data
+def load_music_data():
+
+    songs = []
+    playlists = []
+    listening_history = []
+
+    # Read songs
+    with open(song_file, "r") as file:
+        inside_comment = False
+
+        for line in file:
+            line = line.strip()
+
+            if '"""' in line:
+                inside_comment = not inside_comment
+                continue
+
+            if inside_comment or not line:
+                continue
+
+            record = line.split(",")
+
+            if len(record) == 6:
+                songs.append(record)
+
+    # Read playlists
+    with open(playlist_file, "r") as file:
+        inside_comment = False
+
+        for line in file:
+            line = line.strip()
+
+            if '"""' in line:
+                inside_comment = not inside_comment
+                continue
+
+            if inside_comment or not line:
+                continue
+
+            record = line.split(",")
+
+            if len(record) == 3:
+                playlists.append(record)
+
+    # Read listening history
+    with open(listening_file, "r") as file:
+        inside_comment = False
+
+        for line in file:
+            line = line.strip()
+
+            if '"""' in line:
+                inside_comment = not inside_comment
+                continue
+
+            if inside_comment or not line:
+                continue
+
+            record = line.split(",")
+
+            if len(record) == 3:
+                listening_history.append(record)
+
+    return songs, playlists, listening_history
+
+# Display card information
+def card_line(text, card_width):
+
+    print(("║" + text.ljust(card_width) + "║").center(WIDTH))
+
+# Calculate card width
+def get_card_width(information, heading):
+
+    longest_text = max(
+        max(len(text) for text in information),
+        len(heading)
+    )
+
+    return longest_text + 4
 
 # Song moods
 mood_names = {
@@ -42,6 +124,22 @@ positive_mood_suggestions = {
     "Stressed": ["Relaxed", "Happy"],
     "Sleepy": ["Energetic"],
     "Bored": ["Excited", "Energetic"]
+}
+
+# Messages for each mood
+mood_messages = {
+    "Happy": "Keep that positive energy going! Let's find songs that make you smile.",
+    "Sad": "It's okay to have a bad day. Let music bring you a little comfort.",
+    "Relaxed": "Take a deep breath and enjoy the peaceful moments.",
+    "Energetic": "You're full of energy! Let's find some beats to keep you moving.",
+    "Focused": "Stay in your zone. Let's find music to keep you productive.",
+    "Heartbroken": "Healing takes time. Let these songs accompany you through it.",
+    "Anxious": "Take it one step at a time. Let music help you slow down.",
+    "Sleepy": "Feeling tired? Let's find something to gently lift your energy.",
+    "Stressed": "Take a little break. You deserve a moment to unwind.",
+    "Bored": "Let's add some excitement to your day with fresh music!",
+    "Motivated": "Keep pushing forward! Let's find songs that fuel your ambition.",
+    "Excited": "Love that excitement! Let's find songs that match your vibe."
 }
 
 # Select song mood
@@ -139,7 +237,18 @@ def select_playlist_type():
 
         print("\n✘ Invalid choice! Please select a valid option.")
 
+# Display a short message based on the selected mood
+def display_mood_message(selected_mood):
+    message = mood_messages.get(
+        selected_mood,
+        "Let's find some music that matches your mood!"
+    )
 
+    print()
+    print(f"\n  Your Mood: {selected_mood}")
+    print(f"\n  {message}")
+    print()
+    
 # Display recommendations
 def display_recommendations(selected_mood=None, selected_type=None):
     
@@ -269,7 +378,7 @@ def display_recommendations(selected_mood=None, selected_type=None):
 
     # Display recommendations
     print()
-    print("Mood Recommendations".center(WIDTH))
+    print("Mood-based Recommendations".center(WIDTH))
     print("-" * WIDTH)
 
     print(
@@ -384,31 +493,138 @@ def suggest_positive_mood(selected_mood, selected_type=None):
 
         print("\n✘ Invalid choice! Please select a valid option.")
 
+# Surprise Mood Discovery
+def surprise_mood_discovery():
+
+    # Load existing songs
+    songs, playlists, listening_history = load_music_data()
+    
+    # Get moods that actually exist in songs.txt
+    available_moods = list(set(song[5] for song in songs))
+
+    if not available_moods:
+        print("\nNo songs available for Surprise Mood Discovery.")
+        return
+
+    while True:
+
+        # Randomly select a mood
+        selected_mood = random.choice(available_moods)
+
+        print()
+        print("=" * 47 + " 🎲 SURPRISE MOOD DISCOVERY " + "=" * 47)
+        print("\n" + "Moodify has selected a surprise mood for you!".center(WIDTH))
+
+        # Display the mood message
+        display_mood_message(selected_mood)
+
+        # Display recommended songs
+        display_recommendations(selected_mood)
+
+        # Ask whether user wants another surprise
+        if not refresh_recommendations():
+            break
+          
+# Mood Listening Statistics
+def mood_listening_statistics():
+
+    songs, playlists, listening_history = load_music_data()
+
+    mood_plays = {}
+
+    # Match songs with listening records
+    for song in songs:
+
+        song_id = song[0]
+        mood = song[5]
+
+        for record in listening_history:
+
+            if record[0] == song_id:
+
+                try:
+                    plays = int(record[1])
+                except ValueError:
+                    continue
+
+                if mood not in mood_plays:
+                    mood_plays[mood] = 0
+
+                mood_plays[mood] += plays
+
+    # Calculate total plays
+    total_plays = sum(mood_plays.values())
+
+    print()
+    heading = "MOOD-BASED LISTENING STATISTICS"
+
+    if total_plays == 0:
+        print("\nNo listening activity recorded yet.")
+        return
+
+    # Find most listened mood
+    most_listened = max(mood_plays, key=mood_plays.get)
+
+    # Prepare information
+    information = []
+
+    label_width = 22
+
+    for mood, plays in sorted(mood_plays.items()):
+        information.append(
+            f"{mood:<{label_width}} : {str(plays) + ' plays':<15}"
+    )
+
+    information.append(
+        f"{'Total Listening Plays':<{label_width}} : {total_plays}"
+    )
+
+    information.append(
+       f"{'Most Listened Mood':<{label_width}} : {most_listened}"
+    )
+
+    # Display statistics card
+    card_width = get_card_width(information, heading)
+
+    print(("╔" + "═" * card_width + "╗").center(WIDTH))
+    print(("║" + heading.center(card_width) + "║").center(WIDTH))
+    print(("╠" + "═" * card_width + "╣").center(WIDTH))
+
+    for text in information[:-2]:
+        card_line(text, card_width)
+
+    print(("╠" + "═" * card_width + "╣").center(WIDTH))
+
+    for text in information[-2:]:
+        card_line(text, card_width)
+
+    print(("╚" + "═" * card_width + "╝").center(WIDTH))
+    
 # Ask whether to refresh recommendations
 def refresh_recommendations():
 
     while True:
         choice = input(
-            "\nWould you like to refresh your recommendations? (Y/N): "
+            "\n\nWould you like to refresh your recommendations? (Y/N): "
         ).strip().upper()
 
         if choice == "Y":
             return True
 
         elif choice == "N":
-            print("\nReturning to Main Menu...")
+            print("\nReturning to Discover My Mood Menu...")
             return False
 
         else:
             print("\n✘ Invalid choice! Please enter Y or N.")
-            
-# Main recommendation function
-def mood_recommendations():
+
+# Discover My Mood Menu
+def discover_my_mood():
 
     while True:
 
         print()
-        print("=" * 48 + " ☺ MOOD RECOMMENDATION ☺ " + "=" * 47)
+        print("=" * 49 + " 💭 DISCOVER MY MOOD 💭 " + "=" * 49)
         print()
 
         print("┌─────────────────────────────────────┐".center(WIDTH))
@@ -417,7 +633,7 @@ def mood_recommendations():
         print("│  [1] Recommend by Song Mood         │".center(WIDTH))
         print("│  [2] Recommend by Playlist Type     │".center(WIDTH))
         print("│  [3] Recommend by Both              │".center(WIDTH))
-        print("│  [4] Back to Main Menu              │".center(WIDTH))
+        print("│  [4] Back to Mood Menu              │".center(WIDTH))
         print("└─────────────────────────────────────┘".center(WIDTH))
 
         choice = input("\nChoose a method (1-4): ").strip()
@@ -427,7 +643,7 @@ def mood_recommendations():
             # Recommend by song mood
             selected_mood = select_mood()
 
-            print("\nYour selected mood:", selected_mood)
+            display_mood_message(selected_mood)
 
             display_recommendations(selected_mood)
 
@@ -441,19 +657,20 @@ def mood_recommendations():
             if selected_type is not None:
 
                 print("\nYour selected playlist type:", selected_type)
-    
+
                 display_recommendations(selected_type=selected_type)
-                
+
         elif choice == "3":
 
             # Recommend by both mood and playlist type
             selected_mood = select_mood()
 
+            display_mood_message(selected_mood)
+
             selected_type = select_playlist_type()
 
             if selected_type is not None:
 
-                print("\nYour selected mood:", selected_mood)
                 print("Your selected playlist type:", selected_type)
 
                 display_recommendations(selected_mood, selected_type)
@@ -461,6 +678,7 @@ def mood_recommendations():
                 suggest_positive_mood(selected_mood, selected_type)
 
         elif choice == "4":
+            print("Returning to Discover My Mood Menu...")
             break
 
         else:
@@ -472,3 +690,44 @@ def mood_recommendations():
 
             if not refresh_recommendations():
                 break
+
+
+# Main Mood Recommendations Menu
+def mood_recommendations():
+
+    while True:
+
+        print()
+        print("=" * 48 + " ☺ MOOD RECOMMENDATIONS ☺ " + "=" * 48)
+        print()
+
+        print("┌─────────────────────────────────────┐".center(WIDTH))
+        print("│          MOOD RECOMMENDATIONS       │".center(WIDTH))
+        print("├─────────────────────────────────────┤".center(WIDTH))
+        print("│  [1] Discover My Mood               │".center(WIDTH))
+        print("│  [2] Surprise Mood Discovery        │".center(WIDTH))
+        print("│  [3] Mood-Based Listening Statistics│".center(WIDTH))
+        print("│  [4] Back to Main Menu              │".center(WIDTH))
+        print("└─────────────────────────────────────┘".center(WIDTH))
+
+        choice = input("\nChoose an option (1-4): ").strip()
+
+        if choice == "1":
+
+            discover_my_mood()
+
+        elif choice == "2":
+            surprise_mood_discovery()
+
+        elif choice == "3":
+
+            mood_listening_statistics()
+
+            input("\nPress Enter to return to Discover My Mood Menu...")
+    
+        elif choice == "4":
+            print("\nReturning to Main Menu...")
+            break
+
+        else:
+            print("\n✘ Invalid choice! Please select 1-3.")
