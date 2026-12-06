@@ -1,5 +1,0 @@
-#Store music information
-
-songs = []
-playlists = []
-listening_history = []
