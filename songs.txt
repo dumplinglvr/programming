@@ -1,11 +1,13 @@
 """
 
 MOODIFY SONG DATABASE
-Song ID, Title, Artist, Genre, Playlist ID
 
 """
-S001,Lifebuoy,Germs,Vitamins,P001
-S002,Clean,Brush,Pop,P002
-S003,Cetaphil,Blue,Kpop,P001
-S004,Prema,Fujii Kaze,Jpop,P003
-S005,Vinda,Paper,Pop,P004
+
+S001,Happy Song,A,Pop,P001,Happy
+S002,Sad Song,B,Pop,P001,Sad
+S003,Relaxing Song,C,Lo-Fi,P002,Relaxed
+S004,Workout Song,D,Rock,P002,Energetic
+S005,Drive Song,E,Pop,P003,Sad
+S006,Anskmdnkamsoplkdopaksasjd N Andamdoa,Ssssssssssss,Aaaaaaaaaaaaaaaaaaa,P001,Sad
+S007,Yizing,D,Sas,P001,Energetic

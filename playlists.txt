@@ -1,10 +1,10 @@
 """
 
 MOODIFY PLAYLIST RECORD
-Playlist ID, Playlist Name
+Playlist ID, Playlist Name, Playlist Type
 
 """
-P001,Toilet
-P002,Kitchen
-P003,Lover
-P004,Bathroom
+
+P001,Study Time,Study
+P002,Gym Motivation,Workout
+P003,Night Drive,Road Trip

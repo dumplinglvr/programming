@@ -87,7 +87,7 @@ def main():
                 print("d")
 
             case "8":
-                print("mood_recommendations")
+                print("mood_recommendation")
 
             case "9":
                 print("music_battle")
