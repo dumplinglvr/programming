@@ -4,6 +4,7 @@ MOODIFY - Add New Song
 """
 
 import os
+import textwrap
 
 # Get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
@@ -166,18 +167,32 @@ def card_line(text):
     print("║ " + text.ljust(CARD_WIDTH - 2) + " ║")
 
 
+def card_row(label, value):
+    # Print "Label        : value", wrapping long values onto extra lines
+    prefix = label.ljust(13) + ": "
+    lines = textwrap.wrap(value, CARD_WIDTH - 2 - len(prefix))
+
+    if len(lines) == 0:
+        lines = [""]
+
+    card_line(prefix + lines[0])
+
+    for extra in lines[1:]:
+        card_line(" " * len(prefix) + extra)
+
+
 def show_song_card(song_id, song_title, artist, genre, playlist_name, playlist_type, song_mood):
     print()
     print("╔" + "═" * CARD_WIDTH + "╗")
     card_line("♫ NEW SONG PREVIEW")
     print("╠" + "═" * CARD_WIDTH + "╣")
-    card_line("ID           : " + song_id)
-    card_line("Title        : " + song_title)
-    card_line("Artist       : " + artist)
-    card_line("Genre        : " + genre)
-    card_line("Playlist     : " + playlist_name)
-    card_line("Playlist Type: " + playlist_type)
-    card_line("Song Mood    : " + song_mood)
+    card_row("ID", song_id)
+    card_row("Title", song_title)
+    card_row("Artist", artist)
+    card_row("Genre", genre)
+    card_row("Playlist", playlist_name)
+    card_row("Playlist Type", playlist_type)
+    card_row("Song Mood", song_mood)
     print("╚" + "═" * CARD_WIDTH + "╝")
 
 

@@ -3,6 +3,7 @@ MOODIFY - Update Song
 """
 
 import os
+import textwrap
 
 # Get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +53,7 @@ def load_playlists():
             for line in file:
                 data = line.strip().split(",")
 
-                if len(data) >= 2:
+                if len(data) >= 2 and data[0] != "Playlist ID":
                     playlists.append(data)
 
     return playlists
@@ -144,16 +145,30 @@ def card_line(text):
     print("║ " + text.ljust(CARD_WIDTH - 2) + " ║")
 
 
+def card_row(label, value):
+    # Print "Label    : value", wrapping long values onto extra lines
+    prefix = label.ljust(8) + ": "
+    lines = textwrap.wrap(value, CARD_WIDTH - 2 - len(prefix))
+
+    if len(lines) == 0:
+        lines = [""]
+
+    card_line(prefix + lines[0])
+
+    for extra in lines[1:]:
+        card_line(" " * len(prefix) + extra)
+
+
 def show_song_card(song, playlists):
     print()
     print("╔" + "═" * CARD_WIDTH + "╗")
     card_line("♫ CURRENT SONG")
     print("╠" + "═" * CARD_WIDTH + "╣")
-    card_line("ID       : " + song[0])
-    card_line("Title    : " + song[1])
-    card_line("Artist   : " + song[2])
-    card_line("Genre    : " + song[3])
-    card_line("Playlist : " + get_playlist_name(song[4], playlists))
+    card_row("ID", song[0])
+    card_row("Title", song[1])
+    card_row("Artist", song[2])
+    card_row("Genre", song[3])
+    card_row("Playlist", get_playlist_name(song[4], playlists))
     print("╚" + "═" * CARD_WIDTH + "╝")
 
 
