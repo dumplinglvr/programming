@@ -1,6 +1,6 @@
+
 """
 MOODIFY - Delete Song
-
 """
 
 import os
@@ -15,134 +15,165 @@ listening_file = os.path.join(folder, "listening.txt")
 # DELETE SONG
 def delete_song():
 
-    print("\n========== DELETE SONG ==========\n")
+    while True:
 
-    # Check whether songs.txt exists
-    if not os.path.exists(song_file):
-        print("Song file not found!")
-        print("Returning to Main Menu...")
-        return
+        print("\n========== DELETE SONG ==========\n")
 
-    # Read all songs
-    with open(song_file, "r", encoding="utf-8") as file:
-        songs = file.readlines()
+        # Check whether songs.txt exists
+        if not os.path.exists(song_file):
+            print("Song file not found!")
+            print("Returning to Main Menu...")
+            return
 
-    # Store available songs
-    available_songs = []
+        # Read all songs
+        with open(song_file, "r", encoding="utf-8") as file:
+            songs = file.readlines()
 
-    for line in songs:
+        # Store available songs
+        available_songs = []
 
-        if line.strip():
+        for line in songs:
+
+            if not line.strip():
+                continue
+
             data = line.strip().split(",")
 
-            if len(data) == 6:
+            # Skip header
+            if data[0].strip().upper() == "SONG ID":
+                continue
+
+            if len(data) >= 5:
                 available_songs.append((line, data))
 
-    # Check whether songs are available
-    if not available_songs:
-        print("No songs available!")
-        print("Returning to Main Menu...")
-        return
+        # Check whether songs are available
+        if not available_songs:
+            print("No songs available!")
+            print("Returning to Main Menu...")
+            return
 
-    # Display available songs
-    print("Available Songs:\n")
+        # Display available songs
+        print("Available Songs:\n")
 
-    for number, (line, data) in enumerate(available_songs, start=1):
+        for number, (line, data) in enumerate(available_songs, start=1):
 
-        song_title = data[1].strip()
-        artist = data[2].strip() if len(data) > 2 else ""
+            song_title = data[1].strip()
+            artist = data[2].strip() if len(data) > 2 else ""
 
-        print(f"[{number}] {song_title} - {artist}")
+            print(f"[{number}] {song_title} - {artist}")
 
-    # Ask user to select a song number
-    choice = input("\nEnter song number: ").strip()
+        # Ask user to select a song number
+        choice = input("\nEnter song number: ").strip()
 
-    # Validate song selection
-    if not choice.isdigit():
+        # Validate song selection
+        if not choice.isdigit():
 
-        print("Invalid selection!")
-        print("Returning to Main Menu...")
-        return
+            print("Invalid selection!")
+            print("Returning to Main Menu...")
+            return
 
-    song_number = int(choice)
+        song_number = int(choice)
 
-    if song_number < 1 or song_number > len(available_songs):
+        if song_number < 1 or song_number > len(available_songs):
 
-        print("Song not found!")
-        print("Returning to Main Menu...")
-        return
+            print("Song not found!")
+            print("Returning to Main Menu...")
+            return
 
-    # Get selected song information
-    selected_song = available_songs[song_number - 1]
-    selected_data = selected_song[1]
+        # Get selected song information
+        selected_song = available_songs[song_number - 1]
+        selected_data = selected_song[1]
 
-    song_id = selected_data[0].strip().upper()
-    song_title = selected_data[1].strip()
+        song_id = selected_data[0].strip().upper()
+        song_title = selected_data[1].strip()
 
-    # Display selected song
-    print("\nYou selected:", song_title)
+        # Display selected song
+        print("\nYou selected:", song_title)
 
-    # Confirm deletion
-    confirm = input(
-        "\nDo you want to delete this song? (Y/N): "
-    ).strip().upper()
-
-    while confirm not in ["Y", "N"]:
-
-        print("Invalid input! Please enter Y or N.")
-
+        # Confirm deletion
         confirm = input(
-            "Do you want to delete this song? (Y/N): "
+            "\nDo you want to delete this song? (Y/N): "
         ).strip().upper()
 
-    # Cancel deletion
-    if confirm == "N":
+        while confirm not in ["Y", "N"]:
 
-        print("\nDeletion cancelled!")
-        print("Returning to Main Menu...")
-        return
+            print("Invalid input! Please enter Y or N.")
 
-    # Remove selected song
-    remaining_songs = []
+            confirm = input(
+                "Do you want to delete this song? (Y/N): "
+            ).strip().upper()
 
-    for line in songs:
+        # Cancel deletion
+        if confirm == "N":
 
-        data = line.strip().split(",")
+            print("\nDeletion cancelled!")
+            print("Returning to Main Menu...")
+            return
 
-        if data[0].strip().upper() != song_id:
-            remaining_songs.append(line)
+        else:
+        
 
-    # Save updated songs.txt
-    with open(song_file, "w", encoding="utf-8") as file:
-        file.writelines(remaining_songs)
+            # Remove selected song
+            remaining_songs = []
 
-    print("\nSong deleted successfully!")
+            for line in songs:
 
-    # Remove related listening records
-    if os.path.exists(listening_file):
+                data = line.strip().split(",")
 
-        with open(listening_file, "r", encoding="utf-8") as file:
-            records = file.readlines()
+                if data[0].strip().upper() != song_id:
+                    remaining_songs.append(line)
 
-        remaining_records = []
+            # Save updated songs.txt
+            with open(song_file, "w", encoding="utf-8") as file:
+                file.writelines(remaining_songs)
 
-        for line in records:
+            print("\nSong deleted successfully!")
 
-            data = line.strip().split(",")
+            # Remove related listening records
+            if os.path.exists(listening_file):
 
-            if data[0].strip().upper() != song_id:
-                remaining_records.append(line)
+                with open(listening_file, "r", encoding="utf-8") as file:
+                    records = file.readlines()
 
-        # Save updated listening records
-        with open(listening_file, "w", encoding="utf-8") as file:
-            file.writelines(remaining_records)
+                remaining_records = []
 
-        print("Listening records updated!")
+                for line in records:
 
-    else:
-        print("Warning: listening.txt not found!")
+                    data = line.strip().split(",")
 
-    print("Returning to Main Menu...")
+                    if data[0].strip().upper() != song_id:
+                        remaining_records.append(line)
+
+                # Save updated listening records
+                with open(listening_file, "w", encoding="utf-8") as file:
+                    file.writelines(remaining_records)
+
+                print("Listening records updated!")
+
+            else:
+                print("Warning: listening.txt not found!")
+
+        # Ask whether user wants to delete another song
+        again = input(
+            "\nDo you want to delete another song? (Y/N): "
+        ).strip().upper()
+
+        while again not in ["Y", "N"]:
+
+            print("Invalid input! Please enter Y or N.")
+
+            again = input(
+                "Do you want to delete another song? (Y/N): "
+            ).strip().upper()
+
+        # Continue deleting songs
+        if again == "Y":
+            continue
+
+        # Return to Main Menu
+        else:
+            print("\nReturning to Main Menu...")
+            return
 
 
 if __name__ == "__main__":
