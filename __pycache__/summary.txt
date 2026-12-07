@@ -1,9 +1,0 @@
-======== Music summary =======
-Total songs: 0
-
-Songs per playlist:
-No playlists or songs found.
-
-Most played song: None (0 plays yet)
-
-Most played genre: None (0 plays yet)

@@ -4,7 +4,8 @@ MOODIFY PLAYLIST RECORD
 Playlist ID, Playlist Name, Playlist Type
 
 """
-
 P001,Study Time,Study
 P002,Gym Motivation,Workout
 P003,Night Drive,Road Trip
+P004,Hi,Study
+P005,We,Workout

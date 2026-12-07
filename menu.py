@@ -75,6 +75,7 @@ from display_playlist import display_playlist
 from delete_song import delete_song
 from log_listening import log_listening
 from mood_recommendations import mood_recommendations
+from generate_summary import generate_summary
 
 # FIXED WIDTH
 WIDTH = 120
@@ -180,7 +181,7 @@ def main():
                 display_playlist()
 
             case "6":
-                print("c")
+                generate_summary()
 
             case "7":
                 print("d")
