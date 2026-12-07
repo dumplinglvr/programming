@@ -1,60 +1,123 @@
+
 """
 MOODIFY - Add New Song
-
 """
 
 import os
 import textwrap
+import unicodedata
 
 # Get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
 
+# File locations
 song_file = os.path.join(folder, "songs.txt")
 playlist_file = os.path.join(folder, "playlists.txt")
 listening_file = os.path.join(folder, "listening.txt")
 
-CARD_WIDTH = 46
+# Display settings
+WIDTH = 130
+BOX_WIDTH = 68
+CARD_WIDTH = 68
 
-print("Listening file location:", listening_file)
+def display_width(text):
+    width = 0
 
-def step_header(number, total, title):
+    for char in text:
+        if unicodedata.east_asian_width(char) in ["W", "F"]:
+            width += 2
+        else:
+            width += 1
+
+    return width
+
+
+def pad_text(text, width):
+    spaces = width - display_width(text)
+    return text + " " * max(0, spaces)
+
+
+# ==========================================
+# DISPLAY STEP FRAME
+# ==========================================
+
+def step_header(number, title, description, options=None):
+
     print()
-    print("♪ STEP " + str(number) + " of " + str(total) + " : " + title)
-    print("-" * 40)
 
+    border = "╔" + "═" * BOX_WIDTH + "╗"
+    middle = "╠" + "═" * BOX_WIDTH + "╣"
+    bottom = "╚" + "═" * BOX_WIDTH + "╝"
+
+    print(border.center(WIDTH))
+
+    heading = "♪ STEP " + str(number) + " of 4 : " + title
+    print(("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH))
+
+    print(middle.center(WIDTH))
+
+    print(("║" + description.center(BOX_WIDTH) + "║").center(WIDTH))
+
+    if options is not None:
+
+        print(middle.center(WIDTH))
+
+        for option in options:
+
+            row = " " + option
+            print(("║" + pad_text(row, BOX_WIDTH) + "║").center(WIDTH))
+
+    print(bottom.center(WIDTH))
+    print()
+    
+# ==========================================
+# INPUT VALIDATION
+# ==========================================
 
 def ask_text(label):
-    # Ask for text that cannot be empty or contain commas
+
     value = input("Enter " + label + ": ").strip().title()
 
     while value == "" or "," in value:
-        print("✘", label.capitalize(), "cannot be empty or contain commas!")
+
+        print("✘", label.capitalize(),
+              "cannot be empty or contain commas!")
+
         value = input("Enter " + label + ": ").strip().title()
 
     return value
 
 
 def ask_yes_no(prompt):
-    # Keep asking until the user types Y or N. Returns True for Y
+
     answer = input(prompt).strip().upper()
 
     while answer not in ["Y", "N"]:
+
         print("✘ Please enter Y or N.")
         answer = input(prompt).strip().upper()
 
     return answer == "Y"
 
 
+# ==========================================
+# GENERATE NEXT ID
+# ==========================================
+
 def get_next_id(file_path, prefix):
-    # Return the next ID (e.g. S004 or P003) by finding the highest one in the file
+
     highest = 0
 
     if os.path.exists(file_path):
+
         with open(file_path, "r") as file:
+
             for line in file:
+
                 data = line.strip().split(",")
 
                 if len(data) >= 1 and data[0].startswith(prefix):
+
                     number = data[0][1:]
 
                     if number.isdigit() and int(number) > highest:
@@ -63,11 +126,18 @@ def get_next_id(file_path, prefix):
     return prefix + str(highest + 1).zfill(3)
 
 
+# ==========================================
+# CHECK DUPLICATE PLAYLIST NAME
+# ==========================================
+
 def playlist_name_exists(name):
-    # Check whether a playlist name is already used (not case sensitive)
+
     if os.path.exists(playlist_file):
+
         with open(playlist_file, "r") as file:
+
             for line in file:
+
                 data = line.strip().split(",")
 
                 if len(data) >= 2 and data[1].lower() == name.lower():
@@ -75,16 +145,29 @@ def playlist_name_exists(name):
 
     return False
 
+
+# ==========================================
+# STEP 2: SELECT SONG MOOD
+# ==========================================
+
 def select_song_mood():
 
-    print("\nSelect the mood of this song:")
-    print("[1] 🌞 Happy")
-    print("[2] 😭 Sad")
-    print("[3] 🌙 Relaxed")
-    print("[4] 🔥 Energetic")
-    print("[5] 📚 Focused")
-    print("[6] 💔 Heartbroken")
-    print("[7] 💭 Other Mood")
+    options = [
+        "[1] 🌞 Happy",
+        "[2] 😭 Sad",
+        "[3] 🌙 Relaxed",
+        "[4] 🔥 Energetic",
+        "[5] 📚 Focused",
+        "[6] 💔 Heartbroken",
+        "[7] 💭 Other Mood"
+    ]
+
+    step_header(
+        2,
+        "Song Mood",
+        "Select the mood that best describes the song.",
+        options
+    )
 
     moods = {
         "1": "Happy",
@@ -105,23 +188,22 @@ def select_song_mood():
     }
 
     while True:
-        choice = input("\nEnter song mood (1-7): ").strip()
+
+        choice = input("Enter song mood (1-7): ").strip()
 
         if choice in moods:
             return moods[choice]
 
         elif choice == "7":
 
-            print("Select your mood:")
-            print("[1] 😰 Anxious")
-            print("[2] 😴 Sleepy")
-            print("[3] 😫 Stressed")
-            print("[4] 😐 Bored")
-            print("[5] 💪 Motivated")
-            print("[6] 🤩 Excited")
+            print("\nOTHER MOODS")
+
+            for number, mood in other_moods.items():
+                print("[" + number + "] " + mood)
 
             while True:
-                other_choice = input("\nEnter mood choice (1-6): ").strip()
+
+                other_choice = input("Enter mood choice (1-6): ").strip()
 
                 if other_choice in other_moods:
                     return other_moods[other_choice]
@@ -131,9 +213,15 @@ def select_song_mood():
         else:
             print("✘ Invalid choice! Please select 1-7.")
 
+
+# ==========================================
+# SELECT PLAYLIST TYPE
+# ==========================================
+
 def select_playlist_type():
 
-    print("\nSelect your playlist type:")
+    print()
+    print("Select your playlist type:")
     print("[1] 📚 Study")
     print("[2] 💪 Workout")
     print("[3] 🌙 Chill")
@@ -152,7 +240,8 @@ def select_playlist_type():
     }
 
     while True:
-        choice = input("\nEnter playlist type (1-7): ").strip()
+
+        choice = input("Enter playlist type (1-7): ").strip()
 
         if choice in playlist_types:
             return playlist_types[choice]
@@ -162,15 +251,21 @@ def select_playlist_type():
 
         else:
             print("✘ Invalid choice! Please select 1-7.")
-            
+
+
+# ==========================================
+# DISPLAY SONG PREVIEW
+# ==========================================
+
 def card_line(text):
-    print("║ " + text.ljust(CARD_WIDTH - 2) + " ║")
+
+    print("║" + text.ljust(CARD_WIDTH) + "║")
 
 
 def card_row(label, value):
-    # Print "Label        : value", wrapping long values onto extra lines
+
     prefix = label.ljust(13) + ": "
-    lines = textwrap.wrap(value, CARD_WIDTH - 2 - len(prefix))
+    lines = textwrap.wrap(str(value), CARD_WIDTH - len(prefix))
 
     if len(lines) == 0:
         lines = [""]
@@ -181,32 +276,60 @@ def card_row(label, value):
         card_line(" " * len(prefix) + extra)
 
 
-def show_song_card(song_id, song_title, artist, genre, playlist_name, playlist_type, song_mood):
-    print()
-    print("╔" + "═" * CARD_WIDTH + "╗")
-    card_line("♫ NEW SONG PREVIEW")
-    print("╠" + "═" * CARD_WIDTH + "╣")
-    card_row("ID", song_id)
-    card_row("Title", song_title)
-    card_row("Artist", artist)
-    card_row("Genre", genre)
-    card_row("Playlist", playlist_name)
-    card_row("Playlist Type", playlist_type)
-    card_row("Song Mood", song_mood)
-    print("╚" + "═" * CARD_WIDTH + "╝")
+def show_song_card(song_id, song_title, artist, genre,
+                   playlist_name, playlist_type, song_mood):
 
+    print()
+    print(("╔" + "═" * CARD_WIDTH + "╗").center(WIDTH))
+
+    print(("║" + "♫ NEW SONG PREVIEW".center(CARD_WIDTH) + "║").center(WIDTH))
+
+    print(("╠" + "═" * CARD_WIDTH + "╣").center(WIDTH))
+
+    # Display song information
+    print(("║" + ("ID: " + song_id).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    print(("║" + ("Title: " + song_title).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    print(("║" + ("Artist: " + artist).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    print(("║" + ("Genre: " + genre).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    print(("║" + ("Playlist: " + playlist_name).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    print(("║" + ("Playlist Type: " + playlist_type).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    print(("║" + ("Song Mood: " + song_mood).ljust(CARD_WIDTH) + "║").center(WIDTH))
+
+    print(("╚" + "═" * CARD_WIDTH + "╝").center(WIDTH))
+    print()
+
+
+# ==========================================
+# STEP 3: PLAYLIST MENU
+# ==========================================
 
 def show_playlist_menu():
-    print("┌─────────────────────────────┐")
-    print("│  Add to a playlist?         │")
-    print("├─────────────────────────────┤")
-    print("│  [1] Existing playlist      │")
-    print("│  [2] New playlist           │")
-    print("│  [3] Skip for now           │")
-    print("└─────────────────────────────┘")
 
+    step_header(
+        3,
+        "Playlist",
+        "Choose an existing playlist or create a new one.",
+        [
+            "[1] Existing playlist",
+            "[2] New playlist",
+            "[3] Skip for now"
+        ]
+    )
 
-# ---------- ADD NEW SONG ----------
+    # Ask user to select an option
+    choice = input("Enter your choice: ").strip()
+
+    # Validate user choice
+    while choice not in ["1", "2", "3"]:
+
+        print("✘ Invalid choice! Please choose 1, 2 or 3.")
+        choice = input("Enter your choice: ").strip()
+
+    return choice
+
+# ==========================================
+# ADD NEW SONG
+# ==========================================
 
 def add_song():
 
@@ -215,8 +338,15 @@ def add_song():
         print()
         print("=" * 51 + " ♫ ADD NEW SONG ♫ " + "=" * 51)
 
-        # STEP 1: Song details
-        step_header(1, 4, "Song Details")
+        # ----------------------------------
+        # STEP 1: SONG DETAILS
+        # ----------------------------------
+
+        step_header(
+            1,
+            "Song Details",
+            "Enter the title, artist and genre of the song."
+        )
 
         song_title = ask_text("song title")
         artist = ask_text("artist")
@@ -224,61 +354,71 @@ def add_song():
 
         song_id = get_next_id(song_file, "S")
 
-        # STEP 2: Song mood
-        step_header(2, 4, "Song Mood")
+        # ----------------------------------
+        # STEP 2: SONG MOOD
+        # ----------------------------------
 
         song_mood = select_song_mood()
 
         print("✔ Song mood:", song_mood)
 
+        # ----------------------------------
+        # STEP 3: PLAYLIST
+        # ----------------------------------
 
-        # STEP 3: Playlist
-        step_header(3, 4, "Playlist")
-        show_playlist_menu()
+        choice = show_playlist_menu()
 
-        choice = input("Enter your choice: ").strip()
-
-        while choice not in ["1", "2", "3"]:
-            print("✘ Invalid choice! Please choose 1, 2 or 3.")
-            choice = input("Enter your choice: ").strip()
-
-        # Defaults (song has no playlist)
+        # Default values if no playlist is selected
         playlist_id = "None"
         playlist_name = "None"
         playlist_type = "None"
-        new_playlist_line = ""   # only saved if the user confirms the song
+        new_playlist_line = ""
 
-        # OPTION 1: Existing playlist
+        # OPTION 1: EXISTING PLAYLIST
         if choice == "1":
 
             valid_playlists = []
 
             if os.path.exists(playlist_file):
+
                 with open(playlist_file, "r") as file:
+
                     for line in file:
+
                         data = line.strip().split(",")
 
-                        if len(data) == 3 and data[0] != "Playlist ID":
+                        if len(data) >= 2 and data[0] != "Playlist ID":
+
+                            # Support playlist records with or without a type
+                            if len(data) == 2:
+                                data.append("Other")
+
                             valid_playlists.append(data)
 
             if len(valid_playlists) > 0:
 
                 print("\nAvailable Playlists:")
 
-                for i in range(len(valid_playlists)):
-                    print("[" + str(i + 1) + "]", valid_playlists[i][1],
-                          "(" + valid_playlists[i][2] + ")")
+                for i, playlist in enumerate(valid_playlists):
+                    print(
+                        "[" + str(i + 1) + "]",
+                        playlist[1],
+                        "(" + playlist[2] + ")"
+                    )
 
                 selected_number = input("\nEnter playlist number: ").strip()
 
-                while (not selected_number.isdigit()
-                       or int(selected_number) < 1
-                       or int(selected_number) > len(valid_playlists)):
+                while (
+                    not selected_number.isdigit()
+                    or int(selected_number) < 1
+                    or int(selected_number) > len(valid_playlists)
+                ):
 
                     print("✘ Invalid number. Please try again.")
                     selected_number = input("Enter playlist number: ").strip()
 
                 selected = valid_playlists[int(selected_number) - 1]
+
                 playlist_id = selected[0]
                 playlist_name = selected[1]
                 playlist_type = selected[2]
@@ -286,15 +426,18 @@ def add_song():
                 print("✔ Playlist selected:", playlist_name)
 
             else:
-                print("✘ No playlists yet, song will be saved without one.")
+                print("✘ No playlists available. Song will be saved without a playlist.")
 
-        # OPTION 2: Create new playlist
+        # OPTION 2: CREATE NEW PLAYLIST
         elif choice == "2":
 
             playlist_name = input("Enter playlist name: ").strip().title()
 
-            while (playlist_name == "" or "," in playlist_name
-                   or playlist_name_exists(playlist_name)):
+            while (
+                playlist_name == ""
+                or "," in playlist_name
+                or playlist_name_exists(playlist_name)
+            ):
 
                 if playlist_name == "" or "," in playlist_name:
                     print("✘ Playlist name cannot be empty or contain commas!")
@@ -303,9 +446,8 @@ def add_song():
 
                 playlist_name = input("Enter playlist name: ").strip().title()
 
-            # Select playlist type
             playlist_type = select_playlist_type()
-        
+
             playlist_id = get_next_id(playlist_file, "P")
 
             # Prepare playlist record
@@ -314,27 +456,46 @@ def add_song():
                 playlist_name + "," +
                 playlist_type + "\n"
             )
-            
-            print("✔ New playlist ready:", playlist_name, "(" + playlist_id + ")")
+
+            print("\n✔ New playlist ready:", playlist_name)
             print("✔ Playlist type:", playlist_type)
 
-        # OPTION 3: Skip playlist
+        # OPTION 3: SKIP PLAYLIST
         else:
+
             print("✔ Song will not be added to a playlist.")
 
-        # STEP 3: Confirm
-        step_header(4, 4, "Confirm")
-        show_song_card(song_id, song_title, artist, genre, playlist_name, playlist_type, song_mood)
+        # ----------------------------------
+        # STEP 4: CONFIRMATION
+        # ----------------------------------
+
+        step_header(
+            4,
+            "Confirmation",
+            "Review your song details before saving."
+        )
+
+        show_song_card(
+            song_id,
+            song_title,
+            artist,
+            genre,
+            playlist_name,
+            playlist_type,
+            song_mood
+        )
 
         if ask_yes_no("Save this song? (Y/N): "):
 
-            # Save the new playlist (if one was created)
+            # Save new playlist, if created
             if new_playlist_line != "":
+
                 with open(playlist_file, "a") as file:
                     file.write(new_playlist_line)
-    
+
             # Save song information
             with open(song_file, "a") as file:
+
                 file.write(
                     song_id + "," +
                     song_title + "," +
@@ -343,20 +504,31 @@ def add_song():
                     playlist_id + "," +
                     song_mood + "\n"
                 )
+
             # Save default listening activity
             with open(listening_file, "a") as file:
                 file.write(song_id + ",0,0\n")
-                
+
             print()
             print("♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫")
-            print("✔ Added to your library!")
+            print("✔ Song added to your library!")
             print("♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫")
 
         else:
+
             print()
             print("✘ Song was not saved.")
 
-        # Ask to add another song
+        # Ask whether user wants to add another song
         if not ask_yes_no("\nAdd another song? (Y/N): "):
+
             print("\nReturning to Main Menu...")
             break
+
+
+# ==========================================
+# START PROGRAM WHEN RUN DIRECTLY
+# ==========================================
+
+if __name__ == "__main__":
+    add_song()
