@@ -29,6 +29,10 @@ def load_music_data():
             if '"""' in line:
                 inside_comment = not inside_comment
                 continue
+
+            # Skip lines inside comments
+            if inside_comment:
+                continue
             
             record = line.split(",")
 
@@ -46,6 +50,10 @@ def load_music_data():
                 inside_comment = not inside_comment
                 continue
 
+            # Skip lines inside comments
+            if inside_comment:
+                continue
+        
             record = line.split(",")
 
             if len(record) == 3:
@@ -60,6 +68,10 @@ def load_music_data():
 
             if '"""' in line:
                 inside_comment = not inside_comment
+                continue
+
+            # Skip lines inside comments
+            if inside_comment:
                 continue
             
             record = line.split(",")
@@ -96,17 +108,17 @@ def show_statistics():
     total_plays = sum(int(record[1]) for record in listening_history)
 
     if total_plays >= 500:
-        milestone = "Music Legend"
+        milestone = "Music Legend 👑"
     elif total_plays >= 100:
-        milestone = "Music Addict"
+        milestone = "Certified Audiophile 🔥"
     elif total_plays >= 50:
-        milestone = "Dedicated Listener"
+        milestone = "Groove Explorer 🎶"
     elif total_plays >= 25:
-        milestone = "Music Explorer"
+        milestone = "Casual Listener 🎧"
     elif total_plays >= 10:
-        milestone = "First Listener"
+        milestone = "Music Newbie 🌱"
     else:
-        milestone = "Beginner"
+        milestone = "Unranked Beginner"
 
     print()
     print(" " * 2 + (f"♫ {total_songs} songs  ·  "

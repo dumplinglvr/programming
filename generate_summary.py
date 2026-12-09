@@ -16,6 +16,8 @@ playlist_file = os.path.join(folder, "playlists.txt")
 listening_file = os.path.join(folder, "listening.txt")
 summary_file = os.path.join(folder, "summary.txt")
 
+def format_label(label, value):
+    return label.ljust(22) + ": " + value
 
 def ask_yes_no(prompt):
     # Keep asking until the user types Y or N. Returns True for Y
@@ -85,23 +87,43 @@ def get_mood_vibe(mood):
 
 
 def get_achievement_rank(total_plays):
-    """
-    Determine listener achievement rank and next milestone based on total plays
-    (Milestones: 10, 20, 30, 40, 50).
-    """
-    if total_plays < 10:
-        return f"Unranked Beginner ({10 - total_plays} more plays to Music Newbie 🌱)"
-    elif total_plays < 20:
-        return f"Music Newbie 🌱 ({20 - total_plays} more plays to Casual Listener 🎧)"
-    elif total_plays < 30:
-        return f"Casual Listener 🎧 ({30 - total_plays} more plays to Groove Explorer 🎶)"
-    elif total_plays < 40:
-        return f"Groove Explorer 🎶 ({40 - total_plays} more plays to Certified Audiophile 🔥)"
-    elif total_plays < 50:
-        return f"Certified Audiophile 🔥 ({50 - total_plays} more plays to Music Legend 👑)"
-    else:
-        return "Music Legend 👑 (Max Rank Unlocked!)"
 
+    milestones = [
+        (10, "Music Newbie 🌱"),
+        (25, "Casual Listener 🎧"),
+        (50, "Groove Explorer 🎶"),
+        (100, "Certified Audiophile 🔥"),
+        (500, "Music Legend 👑")
+    ]
+
+    current_achievement = "Unranked Beginner"
+    next_achievement = None
+    target_plays = 0
+
+    # Find current and next achievement
+    for target, achievement in milestones:
+
+        if total_plays >= target:
+            current_achievement = achievement
+
+        else:
+            next_achievement = achievement
+            target_plays = target
+            break
+
+    # Display achievement information
+    if next_achievement is None:
+        return [
+            format_label("Achievement Rank", current_achievement),
+            format_label("Next Achievement", "All Unlocked!"),
+            format_label("Target Plays", "500 (Maximum Rank)")
+        ]
+
+    return [
+        format_label("Achievement Rank", current_achievement),
+        format_label("Next Achievement", next_achievement),
+        format_label("Target Plays", str(target_plays))
+    ]
 
 def compute_summary_sections():
     """
@@ -206,21 +228,24 @@ def compute_summary_sections():
 
     # --- Section 3: Mood & Listener Profile ---
     sec_profile = []
+
     if total_songs == 0 or max_mood_plays == 0:
-        sec_profile.append("Most listened mood : None (0 plays yet)")
-        sec_profile.append("Listener Vibe      : Waiting for your first play 🎵")
+        sec_profile.append(format_label("Most listened mood", "None (0 plays yet)"))
+        sec_profile.append(format_label("Listener Vibe", "Waiting for your first play 🎵"))
+
     else:
         mood_labels = [f"{m} ({max_mood_plays} plays)" for m in top_moods]
-        sec_profile.append("Most listened mood : " + ", ".join(mood_labels))
-        if len(top_moods) == 1:
-            sec_profile.append("Listener Vibe      : " + get_mood_vibe(top_moods[0]))
-        else:
-            sec_profile.append("Listener Vibe      : Multi-Mood Shapeshifter 🎭")
 
-    sec_profile.append("Achievement Rank   : " + get_achievement_rank(total_plays))
+        sec_profile.append(format_label("Most listened mood", ", ".join(mood_labels)))
+
+        if len(top_moods) == 1:
+            sec_profile.append(format_label("Listener Vibe", get_mood_vibe(top_moods[0])))
+        else:
+            sec_profile.append(format_label("Listener Vibe", "Multi-Mood Shapeshifter 🎭"))
+
+    sec_profile.extend(get_achievement_rank(total_plays))
 
     return [sec_overview, sec_highlights, sec_profile]
-
 
 def box_line(text, box_width):
     """

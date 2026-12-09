@@ -107,15 +107,15 @@ def show_updated_card(song_id, song_title, artist, genre,
 def show_milestone_card(total_plays):
 
     milestones = [
-        (10, "First Listener"),
-        (25, "Music Explorer"),
-        (50, "Dedicated Listener"),
-        (100, "Music Addict"),
+        (10, "Music Newbie"),
+        (25, "Casual Listener"),
+        (50, "Groove Explorer"),
+        (100, "Certified Audiophile"),
         (500, "Music Legend")
     ]
 
     # Find current achievement
-    current_achievement = "No Achievement Yet"
+    current_achievement = "Unranked Beginner"
     current_target = 0
 
     for target, achievement in milestones:
@@ -123,7 +123,7 @@ def show_milestone_card(total_plays):
         if total_plays >= target:
             current_achievement = achievement
             current_target = target
-        
+
     # Find next milestone
     next_milestone = None
 
@@ -143,7 +143,7 @@ def show_milestone_card(total_plays):
     if next_milestone is None:
 
         information.extend([
-            "Achievement            : Music Legend",
+            "Achievement            : Music Legend 👑",
             "Status                 : All Unlocked!",
             "Progress               : 100%",
             "Progress Bar           : [" + "█" * 20 + "]"
@@ -153,10 +153,10 @@ def show_milestone_card(total_plays):
 
         target, achievement = next_milestone
 
+        # Calculate progress towards the next milestone
         percentage = int((total_plays / target) * 100)
         remaining = target - total_plays
 
-        # Shorter progress bar
         bar_length = 20
         filled = int(bar_length * total_plays / target)
 
