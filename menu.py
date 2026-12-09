@@ -29,6 +29,10 @@ def load_music_data():
             if '"""' in line:
                 inside_comment = not inside_comment
                 continue
+
+            # Skip lines inside comments
+            if inside_comment:
+                continue
             
             record = line.split(",")
 
@@ -46,6 +50,10 @@ def load_music_data():
                 inside_comment = not inside_comment
                 continue
 
+            # Skip lines inside comments
+            if inside_comment:
+                continue
+        
             record = line.split(",")
 
             if len(record) == 3:
@@ -60,6 +68,10 @@ def load_music_data():
 
             if '"""' in line:
                 inside_comment = not inside_comment
+                continue
+
+            # Skip lines inside comments
+            if inside_comment:
                 continue
             
             record = line.split(",")
