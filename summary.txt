@@ -1,5 +1,5 @@
 ======== Music summary =======
-Total songs        : 9
+Total songs        : 10
 Total plays        : 31
 
 Songs per playlist :
@@ -7,7 +7,7 @@ Songs per playlist :
   - Gym Motivation (P002): 2
   - Night Drive (P003): 1
   - Hi (P004): 1
-  - We (P005): 1
+  - We (P005): 2
 ----------------------------------------
 Most played song   : Happy Song (S001) - A [24 plays]
 Most played genre  : Pop (25 plays)

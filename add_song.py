@@ -187,6 +187,7 @@ def select_song_mood():
         "6": "Excited"
     }
 
+
     while True:
 
         choice = input("Enter song mood (1-7): ").strip()
@@ -196,14 +197,37 @@ def select_song_mood():
 
         elif choice == "7":
 
-            print("\nOTHER MOODS")
+            print()
 
+            MENU_WIDTH = 31
+
+            # Top border
+            print(("┌" + "─" * MENU_WIDTH + "┐").center(WIDTH))
+
+            # Heading
+            print(
+                ("│" + "          OTHER MOODS".ljust(MENU_WIDTH) + "│").center(WIDTH)
+            )
+
+            # Middle border
+            print(("├" + "─" * MENU_WIDTH + "┤").center(WIDTH))
+
+            # Display other mood options
             for number, mood in other_moods.items():
-                print("[" + number + "] " + mood)
 
+                option = "[" + number + "] " + mood
+
+                print(
+                    ("│" + ("  " + option).ljust(MENU_WIDTH) + "│").center(WIDTH)
+                )
+
+            # Bottom border
+            print(("└" + "─" * MENU_WIDTH + "┘").center(WIDTH))
+
+            # Ask user to select mood
             while True:
 
-                other_choice = input("Enter mood choice (1-6): ").strip()
+                other_choice = input("\nEnter mood choice (1-6): ").strip()
 
                 if other_choice in other_moods:
                     return other_moods[other_choice]
@@ -214,6 +238,7 @@ def select_song_mood():
             print("✘ Invalid choice! Please select 1-7.")
 
 
+
 # ==========================================
 # SELECT PLAYLIST TYPE
 # ==========================================
@@ -221,14 +246,40 @@ def select_song_mood():
 def select_playlist_type():
 
     print()
-    print("Select your playlist type:")
-    print("[1] 📚 Study")
-    print("[2] 💪 Workout")
-    print("[3] 🌙 Chill")
-    print("[4] 🚗 Road Trip")
-    print("[5] 🎉 Party")
-    print("[6] 😴 Sleep")
-    print("[7] Other")
+
+    border = "╔" + "═" * BOX_WIDTH + "╗"
+    middle = "╠" + "═" * BOX_WIDTH + "╣"
+    bottom = "╚" + "═" * BOX_WIDTH + "╝"
+
+    # Display top border
+    print(border.center(WIDTH))
+
+    # Display heading
+    heading = "SELECT YOUR PLAYLIST TYPE"
+    print(("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH))
+
+    print(middle.center(WIDTH))
+
+    # Display playlist type options
+    options = [
+        "[1] 📚 Study",
+        "[2] 💪 Workout",
+        "[3] 🌙 Chill",
+        "[4] 🚗 Road Trip",
+        "[5] 🎉 Party",
+        "[6] 😴 Sleep",
+        "[7] Other"
+    ]
+
+    for option in options:
+
+        row = "║  " + pad_text(option, BOX_WIDTH - 2) + "║"
+
+        print(row.center(WIDTH))
+
+    # Display bottom border
+    print(bottom.center(WIDTH))
+    print()
 
     playlist_types = {
         "1": "Study",
@@ -395,19 +446,49 @@ def add_song():
 
                             valid_playlists.append(data)
 
+
             if len(valid_playlists) > 0:
 
-                print("\nAvailable Playlists:")
+                print()
 
+                border = "╔" + "═" * BOX_WIDTH + "╗"
+                middle = "╠" + "═" * BOX_WIDTH + "╣"
+                bottom = "╚" + "═" * BOX_WIDTH + "╝"
+
+                # Display top border
+                print(border.center(WIDTH))
+
+                # Display heading
+                heading = "AVAILABLE PLAYLISTS"
+                print(("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH))
+
+                print(middle.center(WIDTH))
+
+                # Display each playlist
                 for i, playlist in enumerate(valid_playlists):
-                    print(
-                        "[" + str(i + 1) + "]",
-                        playlist[1],
-                        "(" + playlist[2] + ")"
+
+                    playlist_text = (
+                        "[" + str(i + 1) + "] " +
+                        playlist[1] + " (" + playlist[2] + ")"
                     )
 
-                selected_number = input("\nEnter playlist number: ").strip()
+                    row = "║  " + pad_text(
+                        playlist_text,
+                        BOX_WIDTH - 2
+                    ) + "║"
 
+                    print(row.center(WIDTH))
+
+                # Display bottom border
+                print(bottom.center(WIDTH))
+                print()
+
+                # Ask user to select playlist
+                selected_number = input(
+                    "Enter playlist number: "
+                ).strip()
+
+                # Validate playlist number
                 while (
                     not selected_number.isdigit()
                     or int(selected_number) < 1
@@ -415,7 +496,10 @@ def add_song():
                 ):
 
                     print("✘ Invalid number. Please try again.")
-                    selected_number = input("Enter playlist number: ").strip()
+
+                    selected_number = input(
+                        "Enter playlist number: "
+                    ).strip()
 
                 selected = valid_playlists[int(selected_number) - 1]
 

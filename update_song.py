@@ -1,3 +1,4 @@
+
 """
 MOODIFY - Update Song
 """
@@ -12,45 +13,79 @@ folder = os.path.dirname(os.path.abspath(__file__))
 song_file = os.path.join(folder, "songs.txt")
 playlist_file = os.path.join(folder, "playlists.txt")
 
+# Display settings
 CARD_WIDTH = 46
 MENU_WIDTH = 31
 
+WIDTH = 130
+BOX_WIDTH = 80
+
+
+# ==========================================
+# STEP HEADER
+# ==========================================
 
 def step_header(number, total, title):
-    print()
-    print("♪ STEP " + str(number) + " of " + str(total) + " : " + title)
-    print("-" * 40)
 
+    print()
+
+    border = "╔" + "═" * BOX_WIDTH + "╗"
+    bottom = "╚" + "═" * BOX_WIDTH + "╝"
+
+    heading = "♪ STEP " + str(number) + " of " + str(total) + " : " + title
+
+    print(border.center(WIDTH))
+    print(("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH))
+    print(bottom.center(WIDTH))
+    print()
+
+
+# ==========================================
+# INPUT VALIDATION
+# ==========================================
 
 def ask_text(label):
-    # Ask for text that cannot be empty or contain commas
+
     value = input("Enter new " + label + ": ").strip().title()
 
     while value == "" or "," in value:
-        print("✘", label.capitalize(), "cannot be empty or contain commas!")
+
+        print("✘", label.capitalize(),
+              "cannot be empty or contain commas!")
+
         value = input("Enter new " + label + ": ").strip().title()
 
     return value
 
 
 def ask_number(prompt, maximum):
-    # Ask for a number from 1 to maximum and return it as an int
+
     value = input(prompt).strip()
 
     while not value.isdigit() or int(value) < 1 or int(value) > maximum:
-        print("✘ Invalid choice. Please enter a number from 1 to " + str(maximum) + ".")
+
+        print("✘ Invalid choice. Please enter a number from 1 to "
+              + str(maximum) + ".")
+
         value = input(prompt).strip()
 
     return int(value)
 
 
+# ==========================================
+# LOAD PLAYLISTS
+# ==========================================
+
 def load_playlists():
-    # Return a list of [playlist_id, playlist_name]
+
     playlists = []
 
     if os.path.exists(playlist_file):
+
         with open(playlist_file, "r") as file:
+
             for line in file:
+
                 data = line.strip().split(",")
 
                 if len(data) >= 2 and data[0] != "Playlist ID":
@@ -59,16 +94,18 @@ def load_playlists():
     return playlists
 
 
+# ==========================================
+# LOAD SONG RECORDS
+# ==========================================
+
 def load_records():
-    
-    # Read songs.txt
-    # Valid songs are stored as lists. Any other non-empty line is kept as
-    # plain text so it is written back untouched (nothing gets deleted)
-    
+
     records = []
 
     with open(song_file, "r") as file:
+
         for line in file:
+
             line = line.strip()
 
             if line == "":
@@ -78,77 +115,233 @@ def load_records():
 
             if len(data) >= 6:
                 records.append(data)
+
             else:
                 records.append(line)
 
     return records
 
 
+# ==========================================
+# SAVE SONG RECORDS
+# ==========================================
+
 def save_records(records):
+
     with open(song_file, "w") as file:
+
         for record in records:
+
             if isinstance(record, list):
                 file.write(",".join(record) + "\n")
+
             else:
                 file.write(record + "\n")
 
 
+# ==========================================
+# GET PLAYLIST NAME
+# ==========================================
+
 def get_playlist_name(playlist_id, playlists):
+
     if playlist_id == "None":
         return "None"
 
     for playlist in playlists:
+
         if playlist[0] == playlist_id:
             return playlist[1]
 
     return "Unknown"
 
 
+# ==========================================
+# STEP 1: DISPLAY PLAYLIST LIST
+# ==========================================
+
+
 def show_playlist_list(playlists, last_option_text):
-    # Print the playlists plus one extra last option.
+
+    border = "╔" + "═" * BOX_WIDTH + "╗"
+    middle = "╠" + "═" * BOX_WIDTH + "╣"
+    bottom = "╚" + "═" * BOX_WIDTH + "╝"
+
+    print()
+
+    # STEP 1 heading
+    print(border.center(WIDTH))
+
+    heading = "♪ STEP 1 of 3 : Choose Playlist"
+
+    print(
+        ("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH)
+    )
+
+    print(middle.center(WIDTH))
+
+    # Available playlists heading
+    heading = "AVAILABLE PLAYLISTS"
+
+    print(
+        ("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH)
+    )
+
+    print(middle.center(WIDTH))
+
+    # Display playlist options
     for i in range(len(playlists)):
-        print("[" + str(i + 1) + "] " + playlists[i][1])
 
-    print("[" + str(len(playlists) + 1) + "] " + last_option_text)
+        option = "[" + str(i + 1) + "] " + playlists[i][1]
+
+        row = "║  " + option.ljust(BOX_WIDTH - 2) + "║"
+
+        print(row.center(WIDTH))
+
+    # Last option
+    option = "[" + str(len(playlists) + 1) + "] " + last_option_text
+
+    row = "║  " + option.ljust(BOX_WIDTH - 2) + "║"
+
+    print(row.center(WIDTH))
+
+    # Bottom border
+    print(bottom.center(WIDTH))
+    print()
 
 
-def show_song_table(songs):
+
+# ==========================================
+# STEP 2: DISPLAY SONG TABLE
+# ==========================================
+
+def show_song_table(songs, playlist_name):
+
     widths = [3, 7, 22, 15, 12]
+
     headers = ["#", "ID", "Title", "Artist", "Genre"]
 
-    def border(left, middle, right):
+    # Outer frame
+    border = "╔" + "═" * BOX_WIDTH + "╗"
+    middle = "╠" + "═" * BOX_WIDTH + "╣"
+    bottom = "╚" + "═" * BOX_WIDTH + "╝"
+
+    # Display text inside outer frame
+    def outer_row(text):
+
+        print(
+            ("║" + text.center(BOX_WIDTH) + "║").center(WIDTH)
+        )
+
+    # Create inner table border
+    def table_border(left, mid, right):
+
         parts = []
+
         for w in widths:
             parts.append("─" * (w + 2))
-        print(left + middle.join(parts) + right)
 
-    def row(cells):
+        return left + mid.join(parts) + right
+
+    # Create inner table row
+    def table_row(cells):
+
         parts = []
+
         for i in range(len(cells)):
-            parts.append(" " + cells[i][:widths[i]].ljust(widths[i]) + " ")
-        print("│" + "│".join(parts) + "│")
 
-    border("┌", "┬", "┐")
-    row(headers)
-    border("├", "┼", "┤")
+            parts.append(
+                " " + cells[i][:widths[i]].ljust(widths[i]) + " "
+            )
 
+        return "│" + "│".join(parts) + "│"
+
+    # Display outer top border
+    print()
+    print(border.center(WIDTH))
+
+    # Display STEP 2 heading
+    outer_row("♪ STEP 2 of 3 : Choose Song")
+
+    print(middle.center(WIDTH))
+
+    # Display playlist name
+    outer_row("Playlist: " + playlist_name)
+
+    print(middle.center(WIDTH))
+
+    # Display table top border
+    table_top = table_border("┌", "┬", "┐")
+
+    print(
+        ("║" + table_top.center(BOX_WIDTH) + "║").center(WIDTH)
+    )
+
+    # Display table headings
+    print(
+        ("║" + table_row(headers).center(BOX_WIDTH) + "║").center(WIDTH)
+    )
+
+    # Display table divider
+    table_middle = table_border("├", "┼", "┤")
+
+    print(
+        ("║" + table_middle.center(BOX_WIDTH) + "║").center(WIDTH)
+    )
+
+    # Display song records
     number = 1
+
     for song in songs:
-        row([str(number), song[0], song[1], song[2], song[3]])
+
+        song_row = table_row([
+            str(number),
+            song[0],
+            song[1],
+            song[2],
+            song[3]
+        ])
+
+        print(
+            ("║" + song_row.center(BOX_WIDTH) + "║").center(WIDTH)
+        )
+
         number += 1
 
-    border("└", "┴", "┘")
-    print("Total songs:", len(songs))
+    # Display table bottom border
+    table_bottom = table_border("└", "┴", "┘")
 
+    print(
+        ("║" + table_bottom.center(BOX_WIDTH) + "║").center(WIDTH)
+    )
+
+    # Display total songs
+    outer_row("Total songs: " + str(len(songs)))
+
+    # Display outer bottom border
+    print(bottom.center(WIDTH))
+    print()
+
+
+# ==========================================
+# STEP 3: DISPLAY SONG CARD
+# ==========================================
 
 def card_line(text):
-    print("║ " + text.ljust(CARD_WIDTH - 2) + " ║")
+
+    print(
+        ("║ " + text.ljust(CARD_WIDTH - 2) + " ║").center(WIDTH)
+    )
 
 
 def card_row(label, value):
-    # Print "Label    : value", wrapping long values onto extra lines
+
     prefix = label.ljust(8) + ": "
-    lines = textwrap.wrap(value, CARD_WIDTH - 2 - len(prefix))
+
+    lines = textwrap.wrap(
+        str(value),
+        CARD_WIDTH - 2 - len(prefix)
+    )
 
     if len(lines) == 0:
         lines = [""]
@@ -156,23 +349,55 @@ def card_row(label, value):
     card_line(prefix + lines[0])
 
     for extra in lines[1:]:
+
         card_line(" " * len(prefix) + extra)
 
 
 def show_song_card(song, playlists):
+
     print()
-    print("╔" + "═" * CARD_WIDTH + "╗")
-    card_line("♫ CURRENT SONG")
-    print("╠" + "═" * CARD_WIDTH + "╣")
+
+    # Top border
+    print(("╔" + "═" * CARD_WIDTH + "╗").center(WIDTH))
+
+    # STEP 3 heading (CENTER)
+    heading = "♪ STEP 3 of 3 : Edit Song"
+
+    print(
+        ("║" + heading.center(CARD_WIDTH) + "║").center(WIDTH)
+    )
+
+    print(("╠" + "═" * CARD_WIDTH + "╣").center(WIDTH))
+
+    # CURRENT SONG heading (CENTER)
+    heading = "♫ CURRENT SONG"
+
+    print(
+        ("║" + heading.center(CARD_WIDTH) + "║").center(WIDTH)
+    )
+
+    print(("╠" + "═" * CARD_WIDTH + "╣").center(WIDTH))
+
+    # Song information (LEFT-ALIGNED)
     card_row("ID", song[0])
     card_row("Title", song[1])
     card_row("Artist", song[2])
     card_row("Genre", song[3])
-    card_row("Playlist", get_playlist_name(song[4], playlists))
-    print("╚" + "═" * CARD_WIDTH + "╝")
 
+    card_row(
+        "Playlist",
+        get_playlist_name(song[4], playlists)
+    )
+
+    # Bottom border
+    print(("╚" + "═" * CARD_WIDTH + "╝").center(WIDTH))
+
+# ==========================================
+# DISPLAY EDIT MENU
+# ==========================================
 
 def show_edit_menu():
+
     options = [
         "[1] Title",
         "[2] Artist",
@@ -182,138 +407,209 @@ def show_edit_menu():
     ]
 
     print()
-    print("┌" + "─" * MENU_WIDTH + "┐")
-    print("│" + "  What do you want to change?".ljust(MENU_WIDTH) + "│")
-    print("├" + "─" * MENU_WIDTH + "┤")
 
+    # Top border
+    print(("┌" + "─" * MENU_WIDTH + "┐").center(WIDTH))
+
+    # Heading
+    print(
+        ("│" + "  What do you want to change?".ljust(MENU_WIDTH) + "│").center(WIDTH)
+    )
+
+    # Middle border
+    print(("├" + "─" * MENU_WIDTH + "┤").center(WIDTH))
+
+    # Menu options
     for option in options:
-        print("│" + ("  " + option).ljust(MENU_WIDTH) + "│")
 
-    print("└" + "─" * MENU_WIDTH + "┘")
+        print(
+            ("│" + ("  " + option).ljust(MENU_WIDTH) + "│").center(WIDTH)
+        )
+
+    # Bottom border
+    print(("└" + "─" * MENU_WIDTH + "┘").center(WIDTH))
 
 
-# ---------- UPDATE SONG ----------
+# ==========================================
+# UPDATE SONG
+# ==========================================
 
 def update_song():
 
     print()
-    print("=" * 31 + " ♫ UPDATE SONG ♫ " + "=" * 31)
+
+    print("=" * 51 + " ♫ UPDATE SONG ♫ " + "=" * 51)
 
     # Check whether the song file exists
     if not os.path.exists(song_file):
+
         print("\n✘ No songs available.")
         return
 
     playlists = load_playlists()
     records = load_records()
 
+    # --------------------------------------
+    # STEP 1: CHOOSE PLAYLIST
+    # --------------------------------------
+
     # STEP 1: Choose playlist
-    step_header(1, 3, "Choose Playlist")
+    show_playlist_list(
+        playlists,
+        "Unassigned songs (no playlist)"
+    )
 
-    show_playlist_list(playlists, "Unassigned songs (no playlist)")
-
-    selected_number = ask_number("\nEnter playlist number: ", len(playlists) + 1)
+    selected_number = ask_number(
+        "\nEnter playlist number: ",
+        len(playlists) + 1
+    )
 
     if selected_number == len(playlists) + 1:
+
         playlist_id = "None"
         playlist_name = "Unassigned songs"
+
     else:
+
         playlist_id = playlists[selected_number - 1][0]
+
         playlist_name = playlists[selected_number - 1][1]
 
     print("✔ Playlist selected:", playlist_name)
 
-    # Find songs in the selected playlist
+    # --------------------------------------
+    # FIND SONGS IN SELECTED PLAYLIST
+    # --------------------------------------
+
     found_songs = []
 
     for record in records:
+
         if isinstance(record, list) and record[4] == playlist_id:
+
             found_songs.append(record)
 
     if len(found_songs) == 0:
+
         print("\n✘ No songs found in this playlist.")
         return
 
     # Sort songs alphabetically by title
     found_songs.sort(key=lambda song: song[1].lower())
 
-    # STEP 2: Choose song
-    step_header(2, 3, "Choose Song")
-    print("Playlist:", playlist_name)
+    # --------------------------------------
+    # STEP 2: CHOOSE SONG
+    # --------------------------------------
 
-    show_song_table(found_songs)
+    show_song_table(found_songs, playlist_name)
 
-    song_number = ask_number("\nEnter song number to update: ", len(found_songs))
+    song_number = ask_number(
+        "\nEnter song number to update: ",
+        len(found_songs)
+    )
 
-    # This is the same list object that is inside "records",
-    # so changing it here changes the record that gets saved.
+    # Get selected song
     selected_song = found_songs[song_number - 1]
 
-    # STEP 3: Edit song
-    step_header(3, 3, "Edit Song")
+    # --------------------------------------
+    # STEP 3: EDIT SONG
+    # --------------------------------------
+
 
     while True:
 
         show_song_card(selected_song, playlists)
+
         show_edit_menu()
 
         choice = input("Enter your choice: ").strip()
 
-        # OPTION 1: Update song title
+        # OPTION 1: UPDATE SONG TITLE
         if choice == "1":
+
             selected_song[1] = ask_text("song title")
+
             save_records(records)
+
             print("\n✔ Song title updated successfully!")
 
-        # OPTION 2: Update artist
+        # OPTION 2: UPDATE ARTIST
         elif choice == "2":
+
             selected_song[2] = ask_text("artist")
+
             save_records(records)
+
             print("\n✔ Artist updated successfully!")
 
-        # OPTION 3: Update genre
+        # OPTION 3: UPDATE GENRE
         elif choice == "3":
+
             selected_song[3] = ask_text("genre")
+
             save_records(records)
+
             print("\n✔ Genre updated successfully!")
 
-        # OPTION 4: Change playlist
+        # OPTION 4: CHANGE PLAYLIST
         elif choice == "4":
 
             print()
-            print("AVAILABLE PLAYLISTS")
-            print()
 
-            show_playlist_list(playlists, "No playlist (remove from playlist)")
+            show_playlist_list(
+                playlists,
+                "No playlist (remove from playlist)"
+            )
 
-            new_number = ask_number("\nEnter new playlist number: ", len(playlists) + 1)
+            new_number = ask_number(
+                "\nEnter new playlist number: ",
+                len(playlists) + 1
+            )
 
             if new_number == len(playlists) + 1:
+
                 selected_song[4] = "None"
+
                 new_name = "None"
+
             else:
+
                 selected_song[4] = playlists[new_number - 1][0]
+
                 new_name = playlists[new_number - 1][1]
 
             save_records(records)
 
             print("\n✔ Playlist changed successfully!")
+
             print("  Song         :", selected_song[1])
+
             print("  New Playlist :", new_name)
 
-        # OPTION 5: Back to main menu
+        # OPTION 5: BACK TO MAIN MENU
         elif choice == "5":
+
             print()
+
             print("♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫")
+
             print("✔ All changes saved!")
+
             print("♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫")
+
             print("\nReturning to Main Menu...")
+
             return
 
         else:
+
             print("\n✘ Invalid choice. Please choose 1 to 5.")
 
 
+# ==========================================
 # START UPDATE SONG
+# ==========================================
+
 if __name__ == "__main__":
+
     update_song()
