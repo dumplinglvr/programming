@@ -3,9 +3,10 @@ MOODIFY - Music Statistics & Summary Export
 """
 
 import os
-import textwrap
 
-WIDTH = 120
+WIDTH = 120         # screen width (same as the main menu)
+BOX_WIDTH = 72      # width inside the box
+BAR_LENGTH = 20     # length of the progress bar
 
 # Get folder location (matches group architecture)
 folder = os.path.dirname(os.path.abspath(__file__))
@@ -16,8 +17,17 @@ playlist_file = os.path.join(folder, "playlists.txt")
 listening_file = os.path.join(folder, "listening.txt")
 summary_file = os.path.join(folder, "summary.txt")
 
+
 def format_label(label, value):
-    return label.ljust(22) + ": " + value
+    return label.ljust(18) + ": " + value
+
+
+def make_bar(value, total, length):
+    """Return a bar like ████░░░░ showing value out of total."""
+    filled = value * length // total if total > 0 else 0
+    filled = min(filled, length)
+    return "█" * filled + "░" * (length - filled)
+
 
 def ask_yes_no(prompt):
     # Keep asking until the user types Y or N. Returns True for Y
@@ -70,30 +80,33 @@ def get_mood_vibe(mood):
     Return a fun listener personality quote based on the top mood.
     """
     vibes = {
-        "Happy": "Sunshine & Good Vibes Only 🌞",
-        "Sad": "Certified Late-Night Overthinker 🌙",
-        "Relaxed": "Zen Master of Chill Beats 🍃",
-        "Energetic": "Non-Stop Hype Machine 🔥",
-        "Focused": "Deep Work & Study Mode 📚",
-        "Heartbroken": "Main Character in a Rainy Movie 💔",
-        "Anxious": "Seeking Comfort Through Melody 🎧",
-        "Sleepy": "Dreamland Soundtrack Curator 😴",
-        "Stressed": "Music Therapy Survivor 💆",
-        "Bored": "Always Hunting for Fresh Beats 🔍",
-        "Motivated": "Unstoppable Hustle Energy 💪",
-        "Excited": "Living Life at Full Volume 🤩"
+        "Happy": "Sunshine & Good Vibes Only",
+        "Sad": "Certified Late-Night Overthinker",
+        "Relaxed": "Zen Master of Chill Beats",
+        "Energetic": "Non-Stop Hype Machine",
+        "Focused": "Deep Work & Study Mode",
+        "Heartbroken": "Main Character in a Rainy Movie",
+        "Anxious": "Seeking Comfort Through Melody",
+        "Sleepy": "Dreamland Soundtrack Curator",
+        "Stressed": "Music Therapy Survivor",
+        "Bored": "Always Hunting for Fresh Beats",
+        "Motivated": "Unstoppable Hustle Energy",
+        "Excited": "Living Life at Full Volume"
     }
-    return vibes.get(mood, "Eclectic Music Explorer 🎵")
+    return vibes.get(mood, "Eclectic Music Explorer")
 
 
 def get_achievement_rank(total_plays):
-
+    """
+    Return the rank lines: Achievement Rank, Next Achievement,
+    Target Plays and a progress bar toward the target.
+    """
     milestones = [
-        (10, "Music Newbie 🌱"),
-        (25, "Casual Listener 🎧"),
-        (50, "Groove Explorer 🎶"),
-        (100, "Certified Audiophile 🔥"),
-        (500, "Music Legend 👑")
+        (10, "Music Newbie"),
+        (25, "Casual Listener"),
+        (50, "Groove Explorer"),
+        (100, "Certified Audiophile"),
+        (500, "Music Legend")
     ]
 
     current_achievement = "Unranked Beginner"
@@ -111,19 +124,25 @@ def get_achievement_rank(total_plays):
             target_plays = target
             break
 
-    # Display achievement information
+    # All ranks unlocked
     if next_achievement is None:
         return [
             format_label("Achievement Rank", current_achievement),
             format_label("Next Achievement", "All Unlocked!"),
-            format_label("Target Plays", "500 (Maximum Rank)")
+            format_label("Target Plays", "500 plays (Maximum Rank)"),
+            "[" + "█" * BAR_LENGTH + "]  " + str(total_plays) + " plays  (MAX)"
         ]
+
+    bar = make_bar(total_plays, target_plays, BAR_LENGTH)
+    percent = total_plays * 100 // target_plays
 
     return [
         format_label("Achievement Rank", current_achievement),
         format_label("Next Achievement", next_achievement),
-        format_label("Target Plays", str(target_plays))
+        format_label("Target Plays", str(target_plays) + " plays"),
+        f"[{bar}]  {total_plays}/{target_plays}  ({percent}%)"
     ]
+
 
 def compute_summary_sections():
     """
@@ -182,9 +201,9 @@ def compute_summary_sections():
     for genre, total_p in genre_plays.items():
         if total_p > max_genre_plays:
             max_genre_plays = total_p
-            most_played_genres = [f"{genre} ({total_p} plays)"]
+            most_played_genres = [f"{genre} [{total_p} plays]"]
         elif total_p == max_genre_plays and total_p > 0:
-            most_played_genres.append(f"{genre} ({total_p} plays)")
+            most_played_genres.append(f"{genre} [{total_p} plays]")
 
     # --- 4. Find mood(s) with the most plays ---
     max_mood_plays = 0
@@ -197,94 +216,109 @@ def compute_summary_sections():
         elif total_m == max_mood_plays and total_m > 0:
             top_moods.append(mood)
 
-    # --- Section 1: Overview & Songs per playlist ---
+    # --- Section 1: Totals & Songs per playlist ---
     sec_overview = [
-        f"Total songs        : {total_songs}",
-        f"Total plays        : {total_plays}",
+        f"♫ Total Songs : {total_songs}        ▶ Total Plays : {total_plays}",
         "",
         "Songs per playlist :"
     ]
 
     if len(playlist_counts) == 0 and unassigned_count == 0:
-        sec_overview.append("  - No playlists or songs found.")
+        sec_overview.append("  ● No playlists or songs found.")
     else:
         for pid, count in playlist_counts.items():
-            pname = playlists[pid]
-            sec_overview.append(f"  - {pname} ({pid}): {count}")
+            sec_overview.append(f"  ● {playlists[pid]} ({pid}): {count}")
         if unassigned_count > 0:
-            sec_overview.append(f"  - Unassigned (None): {unassigned_count}")
+            sec_overview.append(f"  ● Unassigned (None): {unassigned_count}")
 
-    # --- Section 2: Most played song & genre ---
+    # --- Section 2: Top song, genre & mood ---
     sec_highlights = []
+
     if total_songs == 0 or max_song_plays == 0:
-        sec_highlights.append("Most played song   : None (0 plays yet)")
+        sec_highlights.append("Top Song  : None (0 plays yet)")
     else:
-        sec_highlights.append("Most played song   : " + ", ".join(most_played_songs))
+        sec_highlights.append("Top Song  : " + ", ".join(most_played_songs))
 
     if total_songs == 0 or max_genre_plays == 0:
-        sec_highlights.append("Most played genre  : None (0 plays yet)")
+        sec_highlights.append("Top Genre : None (0 plays yet)")
     else:
-        sec_highlights.append("Most played genre  : " + ", ".join(most_played_genres))
+        sec_highlights.append("Top Genre : " + ", ".join(most_played_genres))
 
-    # --- Section 3: Mood & Listener Profile ---
+    if total_songs == 0 or max_mood_plays == 0:
+        sec_highlights.append("Top Mood  : None (0 plays yet)")
+    else:
+        mood_labels = [f"{m} [{max_mood_plays} plays]" for m in top_moods]
+        sec_highlights.append("Top Mood  : " + ", ".join(mood_labels))
+
+    # --- Section 3: Listener profile & achievement ---
     sec_profile = []
 
     if total_songs == 0 or max_mood_plays == 0:
-        sec_profile.append(format_label("Most listened mood", "None (0 plays yet)"))
-        sec_profile.append(format_label("Listener Vibe", "Waiting for your first play 🎵"))
-
+        sec_profile.append(format_label("Listener Vibe", "Waiting for your first play"))
+    elif len(top_moods) == 1:
+        sec_profile.append(format_label("Listener Vibe", get_mood_vibe(top_moods[0])))
     else:
-        mood_labels = [f"{m} ({max_mood_plays} plays)" for m in top_moods]
-
-        sec_profile.append(format_label("Most listened mood", ", ".join(mood_labels)))
-
-        if len(top_moods) == 1:
-            sec_profile.append(format_label("Listener Vibe", get_mood_vibe(top_moods[0])))
-        else:
-            sec_profile.append(format_label("Listener Vibe", "Multi-Mood Shapeshifter 🎭"))
+        sec_profile.append(format_label("Listener Vibe", "Multi-Mood Shapeshifter"))
 
     sec_profile.extend(get_achievement_rank(total_plays))
 
     return [sec_overview, sec_highlights, sec_profile]
 
-def box_line(text, box_width):
-    """
-    Print a single centered box row with left/right padding matching Pic 2 style.
-    """
-    inner_width = box_width - 4
-    if text == "":
-        print(("│" + " " * box_width + "│").center(WIDTH))
-        return
 
-    wrapped = textwrap.wrap(text, inner_width)
-    for line in wrapped:
-        print(("│  " + line.ljust(inner_width) + "  │").center(WIDTH))
+def box_row(text):
+    """Return one row of the box. Very long text is split into extra rows."""
+    inner = BOX_WIDTH - 4
+    rows = []
+
+    while len(text) > inner:
+        cut = text.rfind(" ", 6, inner)     # split at a space
+        if cut == -1:
+            cut = inner
+        rows.append("║  " + text[:cut].ljust(inner) + "  ║")
+        text = "    " + text[cut:].strip()    # indent the rest
+
+    rows.append("║  " + text.ljust(inner) + "  ║")
+    return rows
+
+
+def build_box(sections):
+    """Build the whole summary box as a list of text lines."""
+    inner = BOX_WIDTH - 4
+    blank = "║" + " " * BOX_WIDTH + "║"
+    divider = "╠" + "═" * BOX_WIDTH + "╣"
+    heading = "♪ ♫  MUSIC SUMMARY  ♫ ♪"
+
+    box = ["╔" + "═" * BOX_WIDTH + "╗", blank,
+           "║" + heading.center(BOX_WIDTH) + "║", blank,
+           divider, blank]
+
+    for i in range(len(sections)):
+        for j in range(len(sections[i])):
+            line = sections[i][j]
+
+            # Center the Total Songs / Total Plays line
+            if i == 0 and j == 0:
+                line = line.center(inner)
+
+            box.extend(box_row(line))
+
+        box.append(blank)
+
+        if i < len(sections) - 1:
+            box.append(divider)
+            box.append(blank)
+
+    box.append("╚" + "═" * BOX_WIDTH + "╝")
+    return box
 
 
 def show_summary_box(sections):
-    """
-    Display the summary inside a centered single-line box matching teammate's Pic 2 UI.
-    """
-    heading = "MUSIC SUMMARY"
-    box_width = 72
+    """Print the box in the middle of the screen."""
+    margin = " " * ((WIDTH - BOX_WIDTH - 2) // 2)
 
     print()
-    print(("┌" + "─" * box_width + "┐").center(WIDTH))
-    print(("│" + " " * box_width + "│").center(WIDTH))
-    print(("│" + heading.center(box_width) + "│").center(WIDTH))
-    print(("│" + " " * box_width + "│").center(WIDTH))
-    print(("├" + "─" * box_width + "┤").center(WIDTH))
-    print(("│" + " " * box_width + "│").center(WIDTH))
-
-    for i in range(len(sections)):
-        for line in sections[i]:
-            box_line(line, box_width)
-        print(("│" + " " * box_width + "│").center(WIDTH))
-        if i < len(sections) - 1:
-            print(("├" + "─" * box_width + "┤").center(WIDTH))
-            print(("│" + " " * box_width + "│").center(WIDTH))
-
-    print(("└" + "─" * box_width + "┘").center(WIDTH))
+    for line in build_box(sections):
+        print(margin + line)
 
 
 def export_summary(sections=None):

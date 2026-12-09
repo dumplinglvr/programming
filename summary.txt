@@ -1,17 +1,19 @@
 ======== Music summary =======
-Total songs        : 10
-Total plays        : 31
+♫ Total Songs : 8        ▶ Total Plays : 30
 
 Songs per playlist :
-  - Study Time (P001): 4
-  - Gym Motivation (P002): 2
-  - Night Drive (P003): 1
-  - Hi (P004): 1
-  - We (P005): 2
+  ● Study Time (P001): 3
+  ● Gym Motivation (P002): 2
+  ● Night Drive (P003): 1
+  ● Hi (P004): 0
+  ● We (P005): 2
 ----------------------------------------
-Most played song   : Happy Song (S001) - A [24 plays]
-Most played genre  : Pop (25 plays)
+Top Song  : T (S001) - A [25 plays]
+Top Genre : Pop [26 plays]
+Top Mood  : Happy [25 plays]
 ----------------------------------------
-Most listened mood : Happy (24 plays)
-Listener Vibe      : Sunshine & Good Vibes Only 🌞
-Achievement Rank   : Groove Explorer 🎶 (9 more plays to Certified Audiophile 🔥)
+Listener Vibe     : Sunshine & Good Vibes Only
+Achievement Rank  : Casual Listener
+Next Achievement  : Groove Explorer
+Target Plays      : 50 plays
+[████████████░░░░░░░░]  30/50  (60%)
