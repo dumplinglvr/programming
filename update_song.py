@@ -17,7 +17,7 @@ playlist_file = os.path.join(folder, "playlists.txt")
 CARD_WIDTH = 46
 MENU_WIDTH = 31
 
-WIDTH = 130
+WIDTH = 120
 BOX_WIDTH = 80
 
 
