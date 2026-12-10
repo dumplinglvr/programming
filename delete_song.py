@@ -51,7 +51,29 @@ def show_card(heading, information):
     print(("╚" + "═" * card_width + "╝").center(WIDTH))
     print()
 
+# ASK WHETHER TO DELETE ANOTHER SONG
+def ask_delete_another():
 
+    while True:
+
+        again = input(
+            "\nDo you want to delete another song? (Y/N): "
+        ).strip().upper()
+
+        if again in ["Y", "N"]:
+            break
+
+        print("\n✘ Invalid input! Please enter Y or N.")
+
+    # Continue deleting songs
+    if again == "Y":
+        return True
+
+    # Return to Main Menu
+    else:
+        print("\nReturning to Main Menu...")
+        return False
+    
 # REMOVE RECORDS USING SONG ID
 def remove_song_records(records, song_id):
 
@@ -82,20 +104,18 @@ def delete_song():
 
         print()
         print(
-            ("=" * 49 + " ► DELETE SONG ► " + "=" * 49).center(WIDTH)
+            ("=" * 51 + " ✖ DELETE SONG ✖ " + "=" * 51)
         )
 
         # Check whether songs.txt exists
         if not os.path.exists(song_file):
 
-            show_card(
-                "♫ FILE ERROR",
-                [
-                    "Song file not found!",
-                    "Returning to Main Menu..."
-                ]
-            )
-            return
+            print("\n✘ Song file not found!")
+
+            if ask_delete_another():
+                continue
+            else:
+                return
 
         # Read all songs
         try:
@@ -105,14 +125,12 @@ def delete_song():
 
         except OSError:
 
-            show_card(
-                "♫ FILE ERROR",
-                [
-                    "Unable to read songs.txt!",
-                    "Returning to Main Menu..."
-                ]
-            )
-            return
+            print("\n✘ Unable to read songs.txt!")
+
+            if ask_delete_another():
+                continue
+            else:
+                return
 
         # Store available songs
         available_songs = []
@@ -134,14 +152,12 @@ def delete_song():
         # Check whether songs are available
         if not available_songs:
 
-            show_card(
-                "♫ NO SONGS AVAILABLE",
-                [
-                    "There are currently no songs available.",
-                    "Returning to Main Menu..."
-                ]
-            )
-            return
+            print("\n✘ No songs available!")
+
+            if ask_delete_another():
+                continue
+            else:
+                return
 
         # Display available songs
         song_information = []
@@ -153,40 +169,52 @@ def delete_song():
             song_title = data[1].strip()
             artist = data[2].strip()
 
-            song_information.append(
-                f"[{number}] {song_title} - {artist}"
-            )
+            song_name = f"[{number}] {song_title} · {artist}"
 
-        show_card("♫ AVAILABLE SONGS", song_information)
+            song_information.append(song_name)
 
+        # Display available songs
+        print()
+        box_width = 35
+
+        print(("┌" + "─" * box_width + "┐").center(WIDTH))
+        print(("│" + "Available Songs".center(box_width) + "│").center(WIDTH))
+        print(("├" + "─" * box_width + "┤").center(WIDTH))
+
+        for song_name in song_information:
+
+            song_lines = textwrap.wrap(song_name, box_width) or [""]
+
+            for line in song_lines:
+                row = "│" + line.ljust(box_width) + "│"
+                print(row.center(WIDTH))
+
+        print(("└" + "─" * box_width + "┘").center(WIDTH))
+        
         # Ask user to select a song number
         choice = input("\nEnter song number: ").strip()
 
         # Validate song selection
         if not choice.isdigit():
 
-            show_card(
-                "♫ INVALID SELECTION",
-                [
-                    "Please enter a valid song number.",
-                    "Returning to Main Menu..."
-                ]
-            )
-            return
+            print("\n✘ Invalid selection. Please enter a valid song number.")
+
+            if ask_delete_another():
+                continue
+            else:
+                return
 
         song_number = int(choice)
 
         if song_number < 1 or song_number > len(available_songs):
 
-            show_card(
-                "♫ SONG NOT FOUND",
-                [
-                    "The selected song does not exist.",
-                    "Returning to Main Menu..."
-                ]
-            )
-            return
+            print("\n✘ Song not found!")
 
+            if ask_delete_another():
+                continue
+            else:
+                return
+            
         # Get selected song information
         selected_song = available_songs[song_number - 1]
         selected_data = selected_song[1]
@@ -216,20 +244,23 @@ def delete_song():
             if confirm in ["Y", "N"]:
                 break
 
-            print("\nInvalid input! Please enter Y or N.")
+            print("\n✘ Invalid input! Please enter Y or N.")
 
         # Cancel deletion
         if confirm == "N":
 
             show_card(
-                "♫ DELETION CANCELLED",
+                "DELETION CANCELLED",
                 [
                     "Song: " + song_title,
                     "No changes were made.",
-                    "Returning to Main Menu..."
                 ]
             )
-            return
+
+            if ask_delete_another():
+                continue
+            else:
+                return
 
         # Remove selected song
         remaining_songs, removed_song_count = remove_song_records(
@@ -245,13 +276,17 @@ def delete_song():
         except OSError:
 
             show_card(
-                "♫ DELETE FAILED",
+                "✘ DELETE FAILED",
                 [
                     "Unable to update songs.txt!",
                     "Please check file permissions."
                 ]
             )
-            return
+            
+            if ask_delete_another():
+                continue
+            else:
+                return
 
         # Remove related listening records
         listening_status = ""
@@ -284,18 +319,18 @@ def delete_song():
                 else:
 
                     listening_status = (
-                        "No matching listening record found."
+                        "\n✘ No matching listening record found."
                     )
 
             except OSError:
 
                 listening_status = (
-                    "Warning: Unable to update listening.txt!"
+                    "\n✘ Warning: Unable to update listening.txt!"
                 )
 
         else:
 
-            listening_status = "Warning: listening.txt not found!"
+            listening_status = "\n✘ Warning: listening.txt not found!"
 
         # Display deletion result
         show_card(
@@ -310,27 +345,10 @@ def delete_song():
         )
 
         # Ask whether user wants to delete another song
-        while True:
-
-            again = input(
-                "\nDo you want to delete another song? (Y/N): "
-            ).strip().upper()
-
-            if again in ["Y", "N"]:
-                break
-
-            print("\nInvalid input! Please enter Y or N.")
-
-        # Continue deleting songs
-        if again == "Y":
+        if ask_delete_another():
             continue
-
-        # Return to Main Menu
         else:
-
-            print("\nReturning to Main Menu...")
             return
-
 
 # RUN DELETE SONG
 if __name__ == "__main__":
