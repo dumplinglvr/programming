@@ -438,7 +438,7 @@ def update_song():
 
     print()
 
-    print("=" * 51 + " ♫ UPDATE SONG ♫ " + "=" * 51)
+    print("=" * 51 + " ✎ UPDATE SONG ✎ " + "=" * 51)
 
     # Check whether the song file exists
     if not os.path.exists(song_file):

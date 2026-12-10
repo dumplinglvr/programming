@@ -16,4 +16,4 @@ Listener Vibe     : Sunshine & Good Vibes Only
 Achievement Rank  : Casual Listener
 Next Achievement  : Groove Explorer
 Target Plays      : 50 plays
-[████████████░░░░░░░░]  30/50  (60%)
+Progress Bar      : [████████████░░░░░░░░]  30/50  (60%)
