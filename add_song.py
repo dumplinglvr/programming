@@ -16,7 +16,7 @@ playlist_file = os.path.join(folder, "playlists.txt")
 listening_file = os.path.join(folder, "listening.txt")
 
 # Display settings
-WIDTH = 130
+WIDTH = 120
 BOX_WIDTH = 68
 CARD_WIDTH = 68
 
