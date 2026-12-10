@@ -155,7 +155,29 @@ def get_playlist_name(playlist_id, playlists):
 
     return "Unknown"
 
+# ASK WHETHER TO UPDATE ANOTHER SONG
+def ask_update_another():
 
+    while True:
+
+        again = input(
+            "\nDo you want to update another song? (Y/N): "
+        ).strip().upper()
+
+        if again in ["Y", "N"]:
+            break
+
+        print("\n✘ Invalid input! Please enter Y or N.")
+
+    # Continue updating songs
+    if again == "Y":
+        return True
+
+    # Return to Main Menu
+    else:
+        print("\nReturning to Main Menu...")
+        return False
+    
 # ==========================================
 # STEP 1: DISPLAY PLAYLIST LIST
 # ==========================================
@@ -403,7 +425,7 @@ def show_edit_menu():
         "[2] Artist",
         "[3] Genre",
         "[4] Playlist",
-        "[5] Done (Main Menu)"
+        "[5] Done"
     ]
 
     print()
@@ -434,7 +456,7 @@ def show_edit_menu():
 # UPDATE SONG
 # ==========================================
 
-def update_song():
+def update_song_once():
 
     print()
 
@@ -597,7 +619,7 @@ def update_song():
 
             print("♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫ ♪ ♫")
 
-            print("\nReturning to Main Menu...")
+            print("\nUpdate session completed!")
 
             return
 
@@ -605,6 +627,22 @@ def update_song():
 
             print("\n✘ Invalid choice. Please choose 1 to 5.")
 
+# ==========================================
+# UPDATE ANOTHER SONG
+# ==========================================
+
+def update_song():
+
+    while True:
+
+        # Run update song process
+        update_song_once()
+
+        # Ask whether user wants to update another song
+        if ask_update_another():
+            continue
+        else:
+            return
 
 # ==========================================
 # START UPDATE SONG
