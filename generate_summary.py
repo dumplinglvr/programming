@@ -4,7 +4,7 @@ MOODIFY - Music Statistics & Summary Export
 
 import os
 
-WIDTH = 120         # screen width (same as the main menu)
+WIDTH = 120         # screen width 
 BOX_WIDTH = 72      # width inside the box
 BAR_LENGTH = 20     # length of the progress bar
 
@@ -130,7 +130,10 @@ def get_achievement_rank(total_plays):
             format_label("Achievement Rank", current_achievement),
             format_label("Next Achievement", "All Unlocked!"),
             format_label("Target Plays", "500 plays (Maximum Rank)"),
-            "[" + "█" * BAR_LENGTH + "]  " + str(total_plays) + " plays  (MAX)"
+            format_label(
+                "Progress Bar",
+                "[" + "█" * BAR_LENGTH + "]  " + str(total_plays) + " plays  (MAX)"
+            )
         ]
 
     bar = make_bar(total_plays, target_plays, BAR_LENGTH)
@@ -140,7 +143,10 @@ def get_achievement_rank(total_plays):
         format_label("Achievement Rank", current_achievement),
         format_label("Next Achievement", next_achievement),
         format_label("Target Plays", str(target_plays) + " plays"),
-        f"[{bar}]  {total_plays}/{target_plays}  ({percent}%)"
+        format_label(
+            "Progress Bar",
+            f"[{bar}]  {total_plays}/{target_plays}  ({percent}%)"
+        )
     ]
 
 
