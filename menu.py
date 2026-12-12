@@ -167,9 +167,9 @@ def show_menu():
     print()
         
 # MAIN PROGRAM
-def main():
+def main():5
     
-    while True:
+while True:
 
         show_menu()
 
