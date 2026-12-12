@@ -88,6 +88,7 @@ from delete_song import delete_song
 from log_listening import log_listening
 from mood_recommendations import mood_recommendations
 from generate_summary import generate_summary
+from music_battle import music_battle
 
 # FIXED WIDTH
 WIDTH = 120
@@ -202,7 +203,7 @@ def main():
                 mood_recommendations()
 
             case "9":
-                print("music_battle")
+                music_battle()
 
             case "10" :
                 print("\nThank you for using Moodify!")
