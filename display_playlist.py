@@ -34,7 +34,7 @@ def load_playlists():
     return playlists
 
 
-# read listening records (song ID -> [plays, rating])
+# read listening records 
 def load_listening():
 
     listening = {}
@@ -119,11 +119,48 @@ def choose_playlist(playlists):
         print("\n✘ Invalid choice! Please select 1-" + str(len(playlists)) + " or press Enter.")
         choice = input("\nEnter playlist number (or press Enter to go back): ").strip()
 
-    # empty = go back
+    # if empty, go back
     if choice == "":
         return None
 
     return playlists[int(choice) - 1]
+
+# ask use how they want to sort the songs by in the playlist
+def choose_sort():
+
+    heading = "Choose how to sort your songs"
+
+    options = [
+        "[1] Alphabetical (A to Z)",
+        "[2] Plays (high to low)",
+        "[3] Rating (high to low)"
+    ]
+
+    longest = len(heading)
+
+    for option in options:
+        if len(option) > longest:
+            longest = len(option)
+
+    box_width = longest + 6
+
+    print()
+    print(("┌" + "─" * box_width + "┐").center(WIDTH))
+    print(("│" + heading.center(box_width) + "│").center(WIDTH))
+    print(("├" + "─" * box_width + "┤").center(WIDTH))
+
+    for option in options:
+         print(("│  " + option.ljust(box_width - 2) + "│").center(WIDTH))
+
+    print(("└" + "─" * box_width + "┘").center(WIDTH))
+
+    choice = input("\nEnter sorting option (1-3): ").strip()
+
+    while choice not in ["1", "2", "3"]:
+        print("\n✘ Invalid choice! Please enter 1, 2 or 3")
+        choice = input("\nEnter sorting option (1-3): ").strip()
+
+    return choice
 
 def get_line(lines, i):
 
@@ -133,13 +170,44 @@ def get_line(lines, i):
     return ""
 
 
-def show_playlist_songs(playlist, songs, listening):
+def show_playlist_songs(playlist, songs, listening, sort_choice):
 
     playlist_name = playlist[1]
     playlist_type = playlist[2]
 
-    # sort songs alphabetically by title
-    songs.sort(key=get_title)
+    # sort songs based on user choice
+    if sort_choice == "1":
+        songs.sort(key=get_title)         #alphebatically
+
+    else:
+        if sort_choice == "2":            # plays or rating
+            sort_index = 0
+
+        else:
+            sort_index = 1
+
+        for i in range(len(songs)):
+
+            for j in range(i + 1, len(songs)):
+                value1 = "0"
+                value2 = "0"
+
+                if songs[i][0] in listening:
+                    value1 = listening[songs[i][0]][sort_index]
+
+                if songs[j][0] in listening:
+                    value2 = listening[songs[j][0]][sort_index]
+
+                if not value1.isdigit():
+                    value1 = "0"
+
+                if not value2.isdigit():
+                    value2 = "0"
+
+                if int(value1) < int(value2):
+                    temp = songs[i]
+                    songs[i] = songs[j]
+                    songs[j] = temp
 
     number_width = 4
     plays_width = 8
@@ -158,7 +226,17 @@ def show_playlist_songs(playlist, songs, listening):
 
     # display playlists
     print()
-    print(("Playlist Songs - " + playlist_name + " (A-Z)").center(WIDTH))
+    if sort_choice == "1":
+        sort_name = "Alphabetical (A-Z)"
+
+    elif sort_choice == "2":
+        sort_name = "Most Plays"
+
+    else:
+        sort_name = "Highest Rating"
+
+    print(("Playlist Songs - " + playlist_name + " (" + sort_name + ")").center(WIDTH))
+
     print("-" * WIDTH)
 
     print(
@@ -268,4 +346,8 @@ def display_playlist():
 
         listening = load_listening()
 
-        show_playlist_songs(playlist, songs, listening)
+        # STEP 3: choose how to sort the songs
+        sort_choice = choose_sort()
+
+        # STEP 4: display songs
+        show_playlist_songs(playlist, songs, listening, sort_choice)
