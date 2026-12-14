@@ -16,6 +16,7 @@ song_file = os.path.join(folder, "songs.txt")
 playlist_file = os.path.join(folder, "playlists.txt")
 listening_file = os.path.join(folder, "listening.txt")
 summary_file = os.path.join(folder, "summary.txt")
+battle_score_file = os.path.join(folder, "battle_scores.txt")
 
 
 def format_label(label, value):
@@ -149,12 +150,27 @@ def get_achievement_rank(total_plays):
         )
     ]
 
+def load_battle_scores():
+
+    scores = {}
+
+    if os.path.exists(battle_score_file):
+        with open (battle_score_file, "r") as file:
+            for line in file:
+                data = line.strip().split(",")
+
+                if len(data) >= 2 and data[1].isdigit():
+                    scores[data[0]] = int(data[1])
+
+    return scores
+            
 
 def compute_summary_sections():
     """
     Compute statistics and return grouped sections for box display & file export.
     """
     songs, playlists, listening = load_data()
+    battle_scores = load_battle_scores()
     total_songs = len(songs)
 
     # --- 1. Count songs per playlist ---
@@ -268,7 +284,44 @@ def compute_summary_sections():
 
     sec_profile.extend(get_achievement_rank(total_plays))
 
-    return [sec_overview, sec_highlights, sec_profile]
+    # --- Section 4: Music battle statistics ---
+    sec_battle = []
+    
+    total_battle_points = 0
+    songs_with_points = 0
+    battle_ranking = []
+    
+    for song in songs:
+        song_id = song[0]
+        points = battle_scores.get(song_id, 0)
+        total_battle_points += points
+    
+        if points > 0:
+            songs_with_points += 1
+            battle_ranking.append([points, song[1], song[2]])
+    
+    battle_ranking.sort(reverse=True)
+    
+    sec_battle.append("Total Battle Points  : " + str(total_battle_points))
+    sec_battle.append("Songs with Points    : " + str(songs_with_points))
+    
+    if len(battle_ranking) == 0:
+        sec_battle.append("Top Battle Song     : None (No battles yet)")
+    
+    else:
+        sec_battle.append(
+                "Top Battle Song      : " + battle_ranking[0][1] + " - " + battle_ranking[0][2] + " (" + str(battle_ranking[0][0]) + " pts)"
+            )
+    
+        sec_battle.append("")
+        sec_battle.append("Top 5 Battle Songs :")
+    
+        for i in range(min(5, len(battle_ranking))):
+            sec_battle.append(
+                "  #" + str(i + 1) + " " + battle_ranking[i][1] + " - " + battle_ranking[i][2] + " (" + str(battle_ranking[i][0]) + " pts)"
+            )
+
+    return [sec_overview, sec_highlights, sec_profile, sec_battle]
 
 
 def box_row(text):
