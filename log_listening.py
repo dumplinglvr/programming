@@ -619,7 +619,7 @@ def display_milestone_progress():
             print("\nReturning to Log Listening Menu...")
             break
         else:
-            print("Invalid input. Please press Enter only.")
+            print("\n✘ Invalid input. Please press Enter only.")
 
 # Log Listening submenu
 def log_listening():
@@ -645,3 +645,6 @@ def log_listening():
         elif choice == "3":
             print("\nReturning to Main Menu...")
             return
+        
+        else:
+            print("\n✘ Invalid input. Please enter 1 to 3 only.")
