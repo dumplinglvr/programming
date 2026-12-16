@@ -402,6 +402,19 @@ def export_summary(sections=None):
     except OSError:
         print("\n✘ Error: Unable to save summary to summary.txt!")
 
+def export_summary_menu():
+    """
+    Display the music summary and automatically export it to summary.txt.
+    """
+    sections = compute_summary_sections()
+
+    # Display the summary
+    show_summary_box(sections)
+
+    # Export the same summary
+    export_summary(sections)
+
+    input("\nPress Enter to return to the Main Menu...")
 
 def generate_summary():
     """

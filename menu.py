@@ -88,7 +88,7 @@ from delete_song import delete_song
 from log_listening import log_listening
 from mood_recommendations import mood_recommendations
 from generate_summary import generate_summary
-from generate_summary import export_summary
+from generate_summary import export_summary_menu
 from music_battle import music_battle
 
 # FIXED WIDTH
@@ -198,7 +198,7 @@ while True:
                 generate_summary()
 
             case "7":
-                export_summary()
+                export_summary_menu()
 
             case "8":
                 mood_recommendations()
