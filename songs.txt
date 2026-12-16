@@ -6,3 +6,4 @@ S002,True Colors,The Weeknd,Pop,P001,Energetic
 S003,Beauty And The Beat,Justin Bieber,Pop,P002,Happy
 S004,Six Feet Under,The Weeknd,Pop,P001,Energetic
 S005,Michi Teyu Ku,Fujii Kaze,Jpop,P003,Focused
+S006,Hana,Fujii Kaze,Jpop,P003,Relaxed

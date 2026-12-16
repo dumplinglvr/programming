@@ -1,19 +1,28 @@
 ======== Music summary =======
-♫ Total Songs : 8        ▶ Total Plays : 30
+♫ Total Songs : 6        ▶ Total Plays : 25
 
 Songs per playlist :
-  ● Study Time (P001): 3
-  ● Gym Motivation (P002): 2
-  ● Night Drive (P003): 1
-  ● Hi (P004): 0
-  ● We (P005): 2
+  ● Starboy (P001): 3
+  ● Love (P002): 1
+  ● Flower (P003): 2
 ----------------------------------------
-Top Song  : T (S001) - A [25 plays]
-Top Genre : Pop [26 plays]
-Top Mood  : Happy [25 plays]
+Top Song  : Hana (S006) - Fujii Kaze [8 plays]
+Top Genre : Jpop [14 plays]
+Top Mood  : Energetic [9 plays]
 ----------------------------------------
-Listener Vibe     : Sunshine & Good Vibes Only
+Listener Vibe     : Non-Stop Hype Machine
 Achievement Rank  : Casual Listener
 Next Achievement  : Groove Explorer
 Target Plays      : 50 plays
-Progress Bar      : [████████████░░░░░░░░]  30/50  (60%)
+Progress Bar      : [██████████░░░░░░░░░░]  25/50  (50%)
+----------------------------------------
+Total Battle Points  : 41
+Songs with Points    : 6
+Top Battle Song      : Reminder - The Weeknd (12 pts)
+
+Top 5 Battle Songs :
+  #1 Reminder - The Weeknd (12 pts)
+  #2 Michi Teyu Ku - Fujii Kaze (8 pts)
+  #3 Beauty And The Beat - Justin Bieber (8 pts)
+  #4 Six Feet Under - The Weeknd (7 pts)
+  #5 True Colors - The Weeknd (3 pts)
