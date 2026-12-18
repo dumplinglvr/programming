@@ -580,6 +580,7 @@ def update_song_once():
 
             new_number = ask_number(
                 "\nEnter new playlist number: ",
+                1,
                 len(playlists) + 1
             )
 
