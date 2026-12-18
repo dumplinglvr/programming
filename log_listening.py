@@ -6,6 +6,8 @@ MOODIFY -   Log Listening Activity
 import os
 import textwrap
 
+from shared import ask_choice, ask_yes_no, ask_number
+
 WIDTH = 120
 
 # Get folder location
@@ -364,27 +366,12 @@ def available_songs():
 
         print(("└" + "─" * box_width + "┘").center(WIDTH))
     
-        # Ask user to select a song
-        while True:
-        
-            choice = input("\nSelect a song: ").strip()
-
-            if choice == "":
-                print("\n✘ Selection cannot be empty!")
-                continue
-            
-            try:
-
-                choice = int(choice)
-                
-                if choice < 1 or choice > len(songs):
-                    print("\n✘ Song not found!")
-                else:
-                    break
-
-            except ValueError:
-                print("\n✘ Invalid selection! Please enter a whole number.")
-            
+        # Ask user to select a song   
+        choice = ask_number(
+            "\nSelect a song: ",
+            1,
+            len(songs)
+        )
 
         # Get selected song
         selected_song = songs[choice - 1]
@@ -447,46 +434,20 @@ def available_songs():
         )
     
         # Update play count
-        while True:
-        
-            additional_plays = input("\nAdditional plays: ").strip()
-
-            if additional_plays == "":
-                print("\n✘ Number of plays cannot be empty!")
-                continue
-
-            try:
-                additional_plays = int(additional_plays)
-            
-                if additional_plays <= 0:
-                    print ("\n✘ Please enter a valid number of plays.")
-                else:
-                    break
-            
-            except ValueError:
-                print("\n✘ Invalid number of plays! Please enter a whole number.")
+        additional_plays = ask_number(
+            "\nAdditional plays: ",
+            1,
+            999999
+        )
 
         new_play_count = current_plays + additional_plays
 
         # Update rating
-        while True:
-        
-            new_rating = input("Give your rating (1-5): ").strip()
-
-            if new_rating == "":
-                print("\n✘ Rating cannot be empty!")
-                continue
-
-            try:
-                new_rating = int(new_rating)
-        
-                if new_rating < 1 or new_rating > 5:
-                    print("\n✘ Rating must be between 1 and 5!")
-                else:
-                    break
-
-            except ValueError:
-                print("\n✘ Invalid rating! Please enter a number between 1 and 5!")
+        new_rating = ask_number (
+            "\nGive your rating (1-5): ",
+            1,
+            5
+        )
 
         #Store previous rating
         old_rating = current_rating
@@ -527,7 +488,13 @@ def available_songs():
 
                     else:
                         file.write(line)
+
                         updated_lines.append(line)
+                # Add a new listening record if it does not exist
+                if not updated:
+                    updated_line = ",".join(listening_record) + "\n"
+                    file.write(updated_line)
+                    updated_lines.append(updated_line)
 
             os.replace(temp_file, listening_file)
 
@@ -558,19 +525,14 @@ def available_songs():
         check_achievement(total_plays_before, total_plays_after)
 
         # Ask whether to update anoter song
-        while True:
-        
-            another = input("\nUpdate another song (Y/N): ").strip().upper()
+        another = ask_yes_no("\nUpdate another song (Y/N): ") 
 
-            if another == "Y":
-                break
+        if another:
+            continue
 
-            elif another == "N":
-                print("\nReturning to Log Listening Menu...")
-                return
-
-            else:
-                print("\n✘ Invalid choice! Please enter Y or N.")
+        else: 
+            print("\nReturning to Log Listening Menu...")
+            return
 
 # Calculate total listening plays and display milestone progress
 def display_milestone_progress():
@@ -634,7 +596,10 @@ def log_listening():
         print("│  [3] Back to Main Menu              │".center(WIDTH))
         print("└─────────────────────────────────────┘".center(WIDTH))
 
-        choice = input("\nEnter your choice: ").strip()
+        choice = ask_choice(
+            "\nEnter your choice: ",
+            ["1", "2", "3"]
+        )
 
         if choice == "1":
             available_songs()
@@ -644,7 +609,5 @@ def log_listening():
 
         elif choice == "3":
             print("\nReturning to Main Menu...")
-            return
-        
-        else:
-            print("\n✘ Invalid input. Please enter 1 to 3 only.")
+            return  
+      

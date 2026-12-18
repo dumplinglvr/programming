@@ -5,6 +5,8 @@ MOODIFY - Display Playlist
 import os
 import textwrap
 
+from shared import read_lines, ask_number, ask_choice
+
 # get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,18 +20,18 @@ WIDTH = 120
 # read all playlists from playlists.txt
 def load_playlists():
 
+    lines = read_lines(playlist_file, missing_ok=True)
+
+    if lines is None:
+        return None
+
     playlists = []
 
-    if os.path.exists(playlist_file):
+    for line in lines:
+        data = line.strip().split(",")
 
-        with open(playlist_file, "r") as file:
-
-            for line in file:
-                data = line.strip().split(",")
-
-                # skip blank or incomplete lines
-                if len(data) == 3 and data[0] != "Playlist ID":
-                    playlists.append(data)
+        if len(data) == 3 and data[0] != "Playlist ID":
+            playlists.append(data)
 
     return playlists
 
@@ -37,35 +39,36 @@ def load_playlists():
 # read listening records 
 def load_listening():
 
+    lines = read_lines(listening_file, missing_ok=True)
+
+    if lines is None:
+        return None
+
     listening = {}
+    
+    for line in lines:
+        data = line.strip().split(",")
 
-    if os.path.exists(listening_file):
-
-        with open(listening_file, "r") as file:
-
-            for line in file:
-                data = line.strip().split(",")
-
-                if len(data) == 3 and data[0] != "Song ID":
-                    listening[data[0]] = [data[1], data[2]]
+        if len(data) == 3 and data[0] != "Song ID":
+            listening[data[0]] = [data[1], data[2]]
 
     return listening
-
 
 # read the songs that belong to one playlist
 def load_playlist_songs(playlist_id):
 
+    lines = read_lines(song_file, missing_ok=True)
+
+    if lines is None:
+        return None
+
     songs = []
 
-    if os.path.exists(song_file):
+    for line in lines:
+        data = line.strip().split(",")
 
-        with open(song_file, "r") as file:
-
-            for line in file:
-                data = line.strip().split(",")
-
-                if len(data) == 6 and data[0] != "Song ID" and data[4] == playlist_id:
-                    songs.append(data)
+        if len(data) == 6 and data[0] != "Song ID" and data[4] == playlist_id:
+            songs.append(data)
 
     return songs
 
@@ -154,11 +157,10 @@ def choose_sort():
 
     print(("└" + "─" * box_width + "┘").center(WIDTH))
 
-    choice = input("\nEnter sorting option (1-3): ").strip()
-
-    while choice not in ["1", "2", "3"]:
-        print("\n✘ Invalid choice! Please enter 1, 2 or 3")
-        choice = input("\nEnter sorting option (1-3): ").strip()
+    choice = ask_choice(
+        "\nEnter sorting option (1-3): ",
+        ["1", "2", "3"]
+    )
 
     return choice
 
@@ -321,6 +323,9 @@ def display_playlist():
 
     playlists = load_playlists()
 
+    if playlists is None:
+        return
+
     # check if there are any playlists
     if len(playlists) == 0:
         print("\n✘ No playlists found. Add a song and create a playlist first!")
@@ -340,11 +345,16 @@ def display_playlist():
         # STEP 2: show its songs
         songs = load_playlist_songs(playlist[0])
 
+        if songs is None:
+            return
+
         if len(songs) == 0:
             print("\n✘ No songs found in", playlist[1] + "!")
             continue
 
         listening = load_listening()
+        if listening is None:
+            return
 
         # STEP 3: choose how to sort the songs
         sort_choice = choose_sort()

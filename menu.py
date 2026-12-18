@@ -168,9 +168,9 @@ def show_menu():
     print()
         
 # MAIN PROGRAM
-def main():5
+def main():
     
-while True:
+    while True:
 
         show_menu()
 
@@ -189,7 +189,7 @@ while True:
                 delete_song()
 
             case "4":
-                log_listening()
+                 log_listening()
 
             case "5":
                 display_playlist()

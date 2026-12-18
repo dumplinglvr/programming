@@ -4,6 +4,8 @@ MOODIFY - Music Statistics & Summary Export
 
 import os
 
+from shared import ask_yes_no, read_lines
+
 WIDTH = 120         # screen width 
 BOX_WIDTH = 72      # width inside the box
 BAR_LENGTH = 20     # length of the progress bar
@@ -29,52 +31,44 @@ def make_bar(value, total, length):
     filled = min(filled, length)
     return "█" * filled + "░" * (length - filled)
 
-
-def ask_yes_no(prompt):
-    # Keep asking until the user types Y or N. Returns True for Y
-    answer = input(prompt).strip().upper()
-
-    while answer not in ["Y", "N"]:
-        print("✘ Please enter Y or N.")
-        answer = input(prompt).strip().upper()
-
-    return answer == "Y"
-
-
 def load_data():
     """
     Read songs.txt, playlists.txt, and listening.txt safely.
-    Returns (songs_list, playlists_dict, listening_dict)
+    Returns (songs_list, playlists_dict, listening_dict).
     """
+
     songs = []
-    playlists = {}   # {playlist_id: playlist_name}
-    listening = {}   # {song_id: play_count (int)}
+    playlists = {}
+    listening = {}
 
-    if os.path.exists(playlist_file):
-        with open(playlist_file, "r", encoding="utf-8") as file:
-            for line in file:
-                data = line.strip().split(",")
-                if len(data) >= 2 and data[0] != "Playlist ID":
-                    playlists[data[0]] = data[1]
+    playlist_lines = read_lines(playlist_file, missing_ok=True)
+    song_lines = read_lines(song_file, missing_ok=True)
+    listening_lines = read_lines(listening_file, missing_ok=True)
 
-    if os.path.exists(song_file):
-        with open(song_file, "r", encoding="utf-8") as file:
-            for line in file:
-                data = line.strip().split(",")
-                if len(data) >= 5 and data[0] != "Song ID":
-                    songs.append(data)
+    if playlist_lines is None or song_lines is None or listening_lines is None:
+        return None
 
-    if os.path.exists(listening_file):
-        with open(listening_file, "r", encoding="utf-8") as file:
-            for line in file:
-                data = line.strip().split(",")
-                if len(data) >= 2 and data[0] != "Song ID":
-                    song_id = data[0]
-                    plays = int(data[1]) if data[1].isdigit() else 0
-                    listening[song_id] = plays
+    for line in playlist_lines:
+        data = line.strip().split(",")
+
+        if len(data) >= 2 and data[0] != "Playlist ID":
+            playlists[data[0]] = data[1]
+
+    for line in song_lines:
+        data = line.strip().split(",")
+
+        if len(data) >= 5 and data[0] != "Song ID":
+            songs.append(data)
+
+    for line in listening_lines:
+        data = line.strip().split(",")
+
+        if len(data) >= 2 and data[0] != "Song ID":
+            song_id = data[0]
+            plays = int(data[1]) if data[1].isdigit() else 0
+            listening[song_id] = plays
 
     return songs, playlists, listening
-
 
 def get_mood_vibe(mood):
     """
@@ -169,7 +163,13 @@ def compute_summary_sections():
     """
     Compute statistics and return grouped sections for box display & file export.
     """
-    songs, playlists, listening = load_data()
+    data = load_data()
+
+    if data is None:
+        return None
+
+    songs, playlists, listening = data
+
     battle_scores = load_battle_scores()
     total_songs = len(songs)
 
@@ -388,6 +388,9 @@ def export_summary(sections=None):
     if sections is None:
         sections = compute_summary_sections()
 
+    if sections is None:
+        return
+
     try:
         with open(summary_file, "w", encoding="utf-8") as file:
             file.write("======== Music summary =======\n")
@@ -408,6 +411,9 @@ def export_summary_menu():
     """
     sections = compute_summary_sections()
 
+    if sections is None:
+        return
+
     # Display the summary
     show_summary_box(sections)
 
@@ -421,6 +427,10 @@ def generate_summary():
     Display music statistics in a centered box and offer to export to summary.txt.
     """
     sections = compute_summary_sections()
+
+    if sections is None:
+        return
+    
     show_summary_box(sections)
 
     print()

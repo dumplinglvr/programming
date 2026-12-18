@@ -7,6 +7,8 @@ import os
 import textwrap
 import random
 
+from shared import read_lines, ask_choice, ask_yes_no
+
 WIDTH = 120
 
 # Get folder location
@@ -23,62 +25,68 @@ def load_music_data():
     playlists = []
     listening_history = []
 
+    # Read all three files
+    song_lines = read_lines(song_file)
+    playlist_lines = read_lines(playlist_file)
+    listening_lines = read_lines(listening_file)
+
+    # Check whether files were read successfully
+    if song_lines is None or playlist_lines is None or listening_lines is None:
+        return None
+
     # Read songs
-    with open(song_file, "r") as file:
-        inside_comment = False
+    inside_comment = False
 
-        for line in file:
-            line = line.strip()
+    for line in song_lines:
+        line = line.strip()
 
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if inside_comment or not line:
-                continue
+        if inside_comment or not line:
+            continue
 
-            record = line.split(",")
+        record = line.split(",")
 
-            if len(record) == 6:
-                songs.append(record)
+        if len(record) == 6 and record[0] != "Song ID":
+            songs.append(record)
 
     # Read playlists
-    with open(playlist_file, "r") as file:
-        inside_comment = False
+    inside_comment = False
 
-        for line in file:
-            line = line.strip()
+    for line in playlist_lines:
+        line = line.strip()
 
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if inside_comment or not line:
-                continue
+        if inside_comment or not line:
+            continue
 
-            record = line.split(",")
+        record = line.split(",")
 
-            if len(record) == 3:
-                playlists.append(record)
+        if len(record) == 3 and record[0] != "Playlist ID":
+            playlists.append(record)
 
     # Read listening history
-    with open(listening_file, "r") as file:
-        inside_comment = False
+    inside_comment = False
 
-        for line in file:
-            line = line.strip()
+    for line in listening_lines:
+        line = line.strip()
 
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if inside_comment or not line:
-                continue
+        if inside_comment or not line:
+            continue
 
-            record = line.split(",")
+        record = line.split(",")
 
-            if len(record) == 3:
-                listening_history.append(record)
+        if len(record) == 3 and record[0] != "Song ID":
+            listening_history.append(record)
 
     return songs, playlists, listening_history
 
@@ -156,57 +164,54 @@ def select_mood():
     print("[6] 💔 Heartbroken".ljust(20).center(WIDTH))
     print("[7] 💭 Other Mood".ljust(20).center(WIDTH))
 
-    while True:
-        choice = input("\nChoose your mood (1-7): ").strip()
+    choice = ask_choice(
+        "\nChoose your mood (1-7): ",
+        ["1", "2", "3", "4", "5", "6", "7"]
+    )
 
-        if choice in mood_names:
-            return mood_names[choice]
+    if choice in mood_names:
+        return mood_names[choice]
 
-        elif choice == "7":
+    elif choice == "7":
 
-            print()
-            print("Other Mood".center(WIDTH))
-            print()
-            print("[1] 😰 Anxious".ljust(20).center(WIDTH))
-            print("[2] 😴 Sleepy".ljust(20).center(WIDTH))
-            print("[3] 😫 Stressed".ljust(20).center(WIDTH))
-            print("[4] 😐 Bored".ljust(20).center(WIDTH))
-            print("[5] 💪 Motivated".ljust(20).center(WIDTH))
-            print("[6] 🤩 Excited".ljust(20).center(WIDTH))
+        print()
+        print("Other Mood".center(WIDTH))
+        print()
+        print("[1] 😰 Anxious".ljust(20).center(WIDTH))
+        print("[2] 😴 Sleepy".ljust(20).center(WIDTH))
+        print("[3] 😫 Stressed".ljust(20).center(WIDTH))
+        print("[4] 😐 Bored".ljust(20).center(WIDTH))
+        print("[5] 💪 Motivated".ljust(20).center(WIDTH))
+        print("[6] 🤩 Excited".ljust(20).center(WIDTH))
 
-            while True:
-                other_choice = input("\nChoose your mood (1-6): ").strip()
-
-                if other_choice in other_moods:
-                    return other_moods[other_choice]
-
-                print("\n✘ Invalid choice! Please select 1-6.")
-
-        else:
-            print("\n✘ Invalid choice! Please select 1-7.")
-
+        other_choice = ask_choice(
+            "\nChoose your mood (1-6): ",
+            ["1", "2", "3", "4", "5", "6"]
+        )
+            
+        return other_moods[other_choice]
 
 # Get playlist types from playlists.txt
 def get_playlist_types():
 
     playlist_types = []
 
-    try:
-        with open(playlist_file, "r") as file:
-            for line in file:
-                data = line.strip().split(",")
+    playlist_lines = read_lines(playlist_file)
 
-                if len(data) == 3 and data[0] != "Playlist ID":
+    if playlist_lines is None:
+        return None
 
-                    playlist_type = data[2]
+    for line in playlist_lines:
+        data = line.strip().split(",")
 
-                    if playlist_type.lower() not in [
-                        item.lower() for item in playlist_types
-                    ]:
-                        playlist_types.append(playlist_type)
+        if len(data) == 3 and data[0] != "Playlist ID":
 
-    except FileNotFoundError:
-        print("\n✘ Playlist file not found.")
+            playlist_type = data[2]
+
+            if playlist_type.lower() not in [
+                item.lower() for item in playlist_types
+            ]:  
+                playlist_types.append(playlist_type)
 
     return playlist_types
 
@@ -216,6 +221,9 @@ def select_playlist_type():
 
     playlist_types = get_playlist_types()
 
+    if playlist_types is None:
+        return None
+    
     if len(playlist_types) == 0:
         print("\n✘ No playlist types available.")
         return None
@@ -225,17 +233,18 @@ def select_playlist_type():
     for i in range(len(playlist_types)):
         print("[" + str(i + 1) + "] " + playlist_types[i])
 
-    while True:
-        choice = input("\nChoose playlist type: ").strip()
+    valid_choices = []
 
-        if choice.isdigit():
+    for i in range(len(playlist_types)):
+        valid_choices.append(str(i + 1))
 
-            choice = int(choice)
+        
+    choice = ask_choice(
+        "\nChoose playlist type: ",
+        valid_choices
+    )
 
-            if 1 <= choice <= len(playlist_types):
-                return playlist_types[choice - 1]
-
-        print("\n✘ Invalid choice! Please select a valid option.")
+    return playlist_types[int(choice) - 1]
 
 # Display a short message based on the selected mood
 def display_mood_message(selected_mood):
@@ -252,103 +261,84 @@ def display_mood_message(selected_mood):
 # Display recommendations
 def display_recommendations(selected_mood=None, selected_type=None):
     
-    # Read playlist information
+     # Load music data
+    data = load_music_data()
+
+    if data is None:
+        return
+
+    songs, playlist_records, listening_records = data
+
+    # Store playlist information
     playlists = {}
 
-    try:
-        with open(playlist_file, "r") as file:
-            for line in file:
-                data = line.strip().split(",")
+    for record in playlist_records:
+        playlists[record[0]] = [record[1], record[2]]
 
-                if len(data) == 3 and data[0] != "Playlist ID":
-                    playlists[data[0]] = [data[1], data[2]]
-
-    except FileNotFoundError:
-        if selected_type is not None:
-            print("\n✘ Playlist file not found.")
-            return
-
-    # Read listening information
+    # Store listening information
     listening = {}
 
-    try:
-        with open(listening_file, "r") as file:
-            for line in file:
-                data = line.strip().split(",")
+    for record in listening_records:
 
-                if len(data) == 3 and data[0] != "Song ID":
-                    try:
-                        play_count = int(data[1])
-                        rating = int(data[2])
+        try:
+            play_count = int(record[1])
+            rating = int(record[2])
 
-                        listening[data[0]] = [play_count, rating]
+            listening[record[0]] = [play_count, rating]
 
-                    except ValueError:
-                        continue
+        except ValueError:
+            continue
 
-    except FileNotFoundError:
-        print("\n✘ Listening file not found.")
-        return
-
-    # Read song information
+    # Prepare recommendations
     recommendations = []
 
-    try:
-        with open(song_file, "r") as file:
-            for line in file:
-                data = line.strip().split(",")
+    for data in songs:
 
-                if len(data) == 6 and data[0] != "Song ID":
+        song_id = data[0]
+        title = data[1]
+        artist = data[2]
+        genre = data[3]
+        playlist_id = data[4]
+        song_mood = data[5]
 
-                    song_id = data[0]
-                    title = data[1]
-                    artist = data[2]
-                    genre = data[3]
-                    playlist_id = data[4]
-                    song_mood = data[5]
+        playlist_name = "None"
+        playlist_type = "None"
 
-                    playlist_name = "None"
-                    playlist_type = "None"
+        # Get playlist information
+        if playlist_id in playlists:
+            playlist_name = playlists[playlist_id][0]
+            playlist_type = playlists[playlist_id][1]
 
-                    # Get playlist information
-                    if playlist_id in playlists:
-                        playlist_name = playlists[playlist_id][0]
-                        playlist_type = playlists[playlist_id][1]
+        # Check song mood
+        mood_match = (
+            selected_mood is None
+            or song_mood.lower() == selected_mood.lower()
+        )
 
-                    # Check song mood
-                    mood_match = (
-                        selected_mood is None
-                        or song_mood.lower() == selected_mood.lower()
-                    )
+        # Check playlist type
+        type_match = (
+            selected_type is None
+            or playlist_type.lower() == selected_type.lower()
+        )
 
-                    # Check playlist type
-                    type_match = (
-                        selected_type is None
-                        or playlist_type.lower() == selected_type.lower()
-                    )
+        # Recommend songs matching the selected conditions
+        if mood_match and type_match:
 
-                    # Recommend songs matching the selected conditions
-                    if mood_match and type_match:
+            play_count = 0
+            rating = 0
 
-                        play_count = 0
-                        rating = 0
+            if song_id in listening:
+                play_count = listening[song_id][0]
+                rating = listening[song_id][1]
 
-                        if song_id in listening:
-                            play_count = listening[song_id][0]
-                            rating = listening[song_id][1]
+            # Calculate recommendation score
+            score = 3 + rating + (play_count // 5)
 
-                        # Calculate recommendation score
-                        score = 3 + rating + (play_count // 5)
-
-                        recommendations.append([
-                            title, artist, genre,
-                            playlist_name, playlist_type,
-                            song_mood, play_count, rating, score
-                        ])
-
-    except FileNotFoundError:
-        print("\n✘ Song file not found.")
-        return
+            recommendations.append([
+                title, artist, genre,
+                playlist_name, playlist_type,
+                song_mood, play_count, rating, score
+            ])
 
     # Check recommendations
     if len(recommendations) == 0:
@@ -469,35 +459,40 @@ def suggest_positive_mood(selected_mood, selected_type=None):
 
     print(("[" + str(stay_choice) + "] Stay with my current mood").ljust(30).center(WIDTH))
 
-    while True:
-        change_choice = input("\nChoose an option: ").strip()
+    valid_choices = []
 
-        if change_choice.isdigit():
+    for i in range(stay_choice):
+        valid_choices.append(str(i + 1))
 
-            change_choice = int(change_choice)
+    change_choice = int(ask_choice(
+        "\nChoose an option: ",
+        valid_choices
+    ))
 
-            # User chooses a suggested mood
-            if 1 <= change_choice <= len(suggestions):
+    # User chooses a suggested mood
+    if 1 <= change_choice <= len(suggestions):
 
-                new_mood = suggestions[change_choice - 1]
+        new_mood = suggestions[change_choice - 1]
 
-                print("\nYour new mood:", new_mood)
+        print("\nYour new mood:", new_mood)
 
-                display_recommendations(new_mood, selected_type)
-                break
+        display_recommendations(new_mood, selected_type)
 
-            # User chooses to stay
-            elif change_choice == stay_choice:
-                print("\nContinue enjoying your current mood!")
-                break
+    # User chooses to stay
+    elif change_choice == stay_choice:
 
-        print("\n✘ Invalid choice! Please select a valid option.")
+        print("\nContinue enjoying your current mood!")
 
 # Surprise Mood Discovery
 def surprise_mood_discovery():
 
     # Load existing songs
-    songs, playlists, listening_history = load_music_data()
+    data = load_music_data()
+
+    if data is None:
+        return
+
+    songs, playlists, listening_history = data
     
     # Get moods that actually exist in songs.txt
     available_moods = list(set(song[5] for song in songs))
@@ -528,7 +523,12 @@ def surprise_mood_discovery():
 # Mood Listening Statistics
 def mood_listening_statistics():
 
-    songs, playlists, listening_history = load_music_data()
+    data = load_music_data()
+
+    if data is None:
+        return
+
+    songs, playlists, listening_history = data
 
     mood_plays = {}
 
@@ -603,20 +603,14 @@ def mood_listening_statistics():
 # Ask whether to refresh recommendations
 def refresh_recommendations():
 
-    while True:
-        choice = input(
-            "\n\nWould you like to refresh your recommendations? (Y/N): "
-        ).strip().upper()
+    choice = ask_yes_no(
+        "\n\nWould you like to refresh your recommendations? (Y/N): "
+    )
 
-        if choice == "Y":
-            return True
+    if not choice:
+        print("\nReturning to Discover My Mood Menu...")
 
-        elif choice == "N":
-            print("\nReturning to Discover My Mood Menu...")
-            return False
-
-        else:
-            print("\n✘ Invalid choice! Please enter Y or N.")
+    return choice
 
 # Discover My Mood Menu
 def discover_my_mood():
@@ -636,7 +630,10 @@ def discover_my_mood():
         print("│  [4] Back to Mood Menu              │".center(WIDTH))
         print("└─────────────────────────────────────┘".center(WIDTH))
 
-        choice = input("\nChoose a method (1-4): ").strip()
+        choice = ask_choice(
+            "\nChoose a method (1-4): ",
+            ["1", "2", "3", "4"]
+        )
 
         if choice == "1":
 
@@ -681,10 +678,6 @@ def discover_my_mood():
             print("Returning to Discover My Mood Menu...")
             break
 
-        else:
-            print("\n✘ Invalid choice! Please select 1-4.")
-            continue
-
         # Ask whether to refresh recommendations
         if choice in ["1", "2", "3"]:
 
@@ -710,8 +703,11 @@ def mood_recommendations():
         print("│  [4] Back to Main Menu              │".center(WIDTH))
         print("└─────────────────────────────────────┘".center(WIDTH))
 
-        choice = input("\nChoose an option (1-4): ").strip()
-
+        choice = ask_choice(
+            "\nChoose an option (1-4): ",
+            ["1", "2", "3", "4"]
+        )
+            
         if choice == "1":
 
             discover_my_mood()
@@ -729,5 +725,3 @@ def mood_recommendations():
             print("\nReturning to Main Menu...")
             break
 
-        else:
-            print("\n✘ Invalid choice! Please select 1-3.")

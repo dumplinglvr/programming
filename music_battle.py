@@ -5,6 +5,8 @@ MOODIFY - Music Battle
 import os
 import random
 
+from shared import ask_choice, ask_yes_no, read_lines, write_lines
+
 WIDTH = 120
 BOX_WIDTH = 60
 ROUNDS = 5    
@@ -38,81 +40,69 @@ def show_box(heading, description, lines=None):
 
 # input validation
 
-def ask_option ():
+def ask_option():
 
-    choice = input("Enter your preferred song (1 or 2): ").strip()
-
-    while choice not in ["1", "2"]:
-        
-        print("✘ Invalid choice! Please choose 1 or 2.")
-        choice = input("Enter your preferred song (1 or 2): ").strip()
-
-    return choice
-
-def ask_yes_no(prompt):
-
-    answer = input(prompt).strip().upper()
-
-    while answer not in ["Y", "N"]:
-
-        print("✘ Please enter Y or N.")
-        answer = input(prompt).strip().upper()
-
-    return answer == "Y"
+    return ask_choice(
+        "Enter your preferred song (1 or 2): ",
+        ["1", "2"]
+    )
 
 # read all songs from song.txt
 def load_songs():
+    lines = read_lines(song_file)
+
+    if lines is None:
+        return None
+
     songs = []
 
-    if os.path.exists(song_file):
+    for line in lines:
+        data = line.strip().split(",")
 
-        with open(song_file, "r") as file:
-            
-            for line in file:
-
-                data = line.strip().split(",")
-
-                if len(data)>= 4 and data[0] != "Song ID":
-                    songs.append(data)
+        if len(data) >= 5 and data[0] != "Song ID":
+            songs.append(data)
 
     return songs
 
 # read battle scores from battle_scores.txt
 def load_scores():
+    lines = read_lines(score_file, missing_ok=True)
+
+    if lines is None:
+        return None
+
     scores = {}
 
-    if os.path.exists(score_file):
+    for line in lines:
+        data = line.strip().split(",")
 
-        with open(score_file, "r") as file:
-
-            for line in file:
-
-                data = line.strip().split(",")
-
-                # skip blank or incomplete lines
-                if len(data) >= 2 and data[1].isdigit():
-                    scores[data[0]] = int(data[1])
+        if len(data) == 2 and data[0] != "Song ID":
+            try:
+                scores[data[0]] = int(data[1])
+            except ValueError:
+                continue
 
     return scores
 
 # write all scores back to battle_scores.txt
 def save_scores(scores):
 
-    try:
-        with open(score_file, "w") as file:
+    lines = []
 
-            for song_id in scores:
-                file.write(song_id + "," + str(scores[song_id]) + "\n")
+    for song_id in scores:
+        lines.append(
+            song_id + "," + str(scores[song_id]) + "\n"
+        )
 
-        return True
-
-    except OSError:
-        return False
+    return write_lines(score_file, lines)
 
 # add the podium points of this battle to the saved scores
 def add_scores(podium):
 
     scores = load_scores()
+
+    if scores is None:
+        return
 
     for item in podium:
         song_id = item[0]
@@ -283,6 +273,9 @@ def music_battle():
 
         songs = load_songs()
 
+        if songs is None:
+            return
+
         if len(songs) < ROUNDS + 1:
             print("\n✘ You need at least", ROUNDS + 1, "songs to start a battle!")
             input("\nPress Enter to return to the Main Menu...")
@@ -292,10 +285,12 @@ def music_battle():
 
         show_champion(champion, wins, history, round_wins, songs)
 
-        if not ask_yes_no("\nBattle again? (Y/N): "):
+        play_again = ask_yes_no("\nPlay another round (Y/N): ")
 
-            print("\nReturning to Main Menu...")
-            break
+        if play_again:
+            continue
+        else:
+            return
 
 if __name__ == "__main__":
     music_battle()

@@ -5,6 +5,8 @@ MOODIFY - Delete Song
 import os
 import textwrap
 
+from shared import ask_yes_no, read_lines, write_lines
+
 # Terminal design width
 WIDTH = 120
 
@@ -54,25 +56,11 @@ def show_card(heading, information):
 # ASK WHETHER TO DELETE ANOTHER SONG
 def ask_delete_another():
 
-    while True:
-
-        again = input(
-            "\nDo you want to delete another song? (Y/N): "
-        ).strip().upper()
-
-        if again in ["Y", "N"]:
-            break
-
-        print("\n✘ Invalid input! Please enter Y or N.")
-
-    # Continue deleting songs
-    if again == "Y":
+    if ask_yes_no("\nDo you want to delete another song? (Y/N): "):
         return True
 
-    # Return to Main Menu
-    else:
-        print("\nReturning to Main Menu...")
-        return False
+    print("\nReturning to Main Menu...")
+    return False
     
 # REMOVE RECORDS USING SONG ID
 def remove_song_records(records, song_id):

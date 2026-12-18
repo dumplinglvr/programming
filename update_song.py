@@ -6,6 +6,8 @@ MOODIFY - Update Song
 import os
 import textwrap
 
+from shared import ask_text, ask_number, read_lines, write_lines
+
 # Get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
 
@@ -39,57 +41,24 @@ def step_header(number, total, title):
     print(bottom.center(WIDTH))
     print()
 
-
-# ==========================================
-# INPUT VALIDATION
-# ==========================================
-
-def ask_text(label):
-
-    value = input("Enter new " + label + ": ").strip().title()
-
-    while value == "" or "," in value:
-
-        print("✘", label.capitalize(),
-              "cannot be empty or contain commas!")
-
-        value = input("Enter new " + label + ": ").strip().title()
-
-    return value
-
-
-def ask_number(prompt, maximum):
-
-    value = input(prompt).strip()
-
-    while not value.isdigit() or int(value) < 1 or int(value) > maximum:
-
-        print("✘ Invalid choice. Please enter a number from 1 to "
-              + str(maximum) + ".")
-
-        value = input(prompt).strip()
-
-    return int(value)
-
-
 # ==========================================
 # LOAD PLAYLISTS
 # ==========================================
 
 def load_playlists():
 
+    lines = read_lines(playlist_file, missing_ok=True)
+
+    if lines is None:
+        return None
+
     playlists = []
 
-    if os.path.exists(playlist_file):
+    for line in lines:
+        data = line.strip().split(",")
 
-        with open(playlist_file, "r") as file:
-
-            for line in file:
-
-                data = line.strip().split(",")
-
-                if len(data) >= 2 and data[0] != "Playlist ID":
-                    playlists.append(data)
+        if len(data) >= 2 and data[0] != "Playlist ID":
+            playlists.append(data)
 
     return playlists
 
@@ -100,27 +69,36 @@ def load_playlists():
 
 def load_records():
 
+    lines = read_lines(song_file)
+
+    if lines is None:
+        return None
+
     records = []
+    inside_comment = False
 
-    with open(song_file, "r") as file:
+    for line in lines:
 
-        for line in file:
+        line = line.strip()
 
-            line = line.strip()
+        # Detect comment sections
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if line == "":
-                continue
+        # Skip comments and empty lines
+        if inside_comment or line == "":
+            continue
 
-            data = line.split(",")
+        data = line.split(",")
 
-            if len(data) >= 6:
-                records.append(data)
+        if len(data) == 6:
+            records.append(data)
 
-            else:
-                records.append(line)
+        else:
+            print("\n✘ Invalid song record found. Skipping record.")
 
     return records
-
 
 # ==========================================
 # SAVE SONG RECORDS
@@ -128,16 +106,17 @@ def load_records():
 
 def save_records(records):
 
-    with open(song_file, "w") as file:
+    lines = []
 
-        for record in records:
+    for record in records:
 
-            if isinstance(record, list):
-                file.write(",".join(record) + "\n")
+        if isinstance(record, list):
+            lines.append(",".join(record) + "\n")
 
-            else:
-                file.write(record + "\n")
+        else:
+            lines.append(record + "\n")
 
+    return write_lines(song_file, lines)
 
 # ==========================================
 # GET PLAYLIST NAME
@@ -471,6 +450,9 @@ def update_song_once():
     playlists = load_playlists()
     records = load_records()
 
+    if playlists is None or records is None:
+        return
+
     # --------------------------------------
     # STEP 1: CHOOSE PLAYLIST
     # --------------------------------------
@@ -483,6 +465,7 @@ def update_song_once():
 
     selected_number = ask_number(
         "\nEnter playlist number: ",
+        1,
         len(playlists) + 1
     )
 
@@ -549,27 +532,38 @@ def update_song_once():
         # OPTION 1: UPDATE SONG TITLE
         if choice == "1":
 
+            old_title = selected_song[1]
+            
             selected_song[1] = ask_text("song title")
 
-            save_records(records)
+            if not save_records(records):
+                selected_song[1] = old_title
+                return
 
             print("\n✔ Song title updated successfully!")
 
         # OPTION 2: UPDATE ARTIST
         elif choice == "2":
 
+            old_artist = selected_song[2]
+            
             selected_song[2] = ask_text("artist")
 
-            save_records(records)
+            if not save_records(records):
+                selected_song[2] = old_artist
+                return
 
             print("\n✔ Artist updated successfully!")
 
         # OPTION 3: UPDATE GENRE
         elif choice == "3":
 
+            old_genre = selected_song[3]
             selected_song[3] = ask_text("genre")
 
-            save_records(records)
+            if not save_records(records):
+                selected_song[3] = old_genre
+                return
 
             print("\n✔ Genre updated successfully!")
 
@@ -588,6 +582,9 @@ def update_song_once():
                 len(playlists) + 1
             )
 
+            # Save original playlist ID
+            old_playlist = selected_song[4]
+            
             if new_number == len(playlists) + 1:
 
                 selected_song[4] = "None"
@@ -595,12 +592,14 @@ def update_song_once():
                 new_name = "None"
 
             else:
-
+                
                 selected_song[4] = playlists[new_number - 1][0]
 
                 new_name = playlists[new_number - 1][1]
 
-            save_records(records)
+            if not save_records(records):
+                selected_song[4] = old_playlist
+                return
 
             print("\n✔ Playlist changed successfully!")
 
