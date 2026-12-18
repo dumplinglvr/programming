@@ -148,16 +148,21 @@ def load_battle_scores():
 
     scores = {}
 
-    if os.path.exists(battle_score_file):
-        with open (battle_score_file, "r") as file:
-            for line in file:
-                data = line.strip().split(",")
+    lines = read_lines(battle_score_file, missing_ok=True)
 
-                if len(data) >= 2 and data[1].isdigit():
-                    scores[data[0]] = int(data[1])
+    if lines is None:
+        return None
+
+    for line in lines:
+
+        data = line.strip().split(",")
+
+        if len(data) == 2 and data[0] != "Song ID":
+
+            if data[1].isdigit():
+                scores[data[0]] = int(data[1])
 
     return scores
-            
 
 def compute_summary_sections():
     """
@@ -171,6 +176,10 @@ def compute_summary_sections():
     songs, playlists, listening = data
 
     battle_scores = load_battle_scores()
+
+    if battle_scores is None:
+        return None
+        
     total_songs = len(songs)
 
     # --- 1. Count songs per playlist ---

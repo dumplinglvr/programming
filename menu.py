@@ -4,6 +4,7 @@ MOODIFY - Music Playlist Manager
 """
 
 import os
+from shared import read_lines
 
 # Get folder location
 folder = os.path.dirname(os.path.abspath(__file__))
@@ -19,64 +20,72 @@ def load_music_data():
     playlists = []
     listening_history = []
 
+    # Read all files safely
+    song_lines = read_lines(song_file, missing_ok=True)
+    playlist_lines = read_lines(playlist_file, missing_ok=True)
+    listening_lines = read_lines(listening_file, missing_ok=True)
+
+    # Check for file-reading errors
+    if song_lines is None or playlist_lines is None or listening_lines is None:
+        return None
+
     # Read songs
-    with open(song_file, "r") as file:
-        inside_comment = False
+    inside_comment = False
 
-        for line in file:
-            line = line.strip()
+    for line in song_lines:
 
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
+        line = line.strip()
 
-            # Skip lines inside comments
-            if inside_comment:
-                continue
-            
-            record = line.split(",")
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if len(record) == 6:
-                songs.append(record)
+        if inside_comment or line == "":
+            continue
+
+        record = line.split(",")
+
+        if len(record) == 6 and record[0] != "Song ID":
+            songs.append(record)
 
     # Read playlists
-    with open(playlist_file, "r") as file:
-        inside_comment = False
+    inside_comment = False
 
-        for line in file:
-            line = line.strip()
+    for line in playlist_lines:
 
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
+        line = line.strip()
 
-            # Skip lines inside comments
-            if inside_comment:
-                continue
-        
-            record = line.split(",")
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if len(record) == 3:
-                playlists.append(record)
+        if inside_comment or line == "":
+            continue
+
+        record = line.split(",")
+
+        if len(record) == 3 and record[0] != "Playlist ID":
+            playlists.append(record)
 
     # Read listening history
-    with open(listening_file, "r") as file:
-        inside_comment = False
+    inside_comment = False
 
-        for line in file:
-            line = line.strip()
+    for line in listening_lines:
 
-            if '"""' in line:
-                inside_comment = not inside_comment
-                continue
+        line = line.strip()
 
-            # Skip lines inside comments
-            if inside_comment:
-                continue
-            
-            record = line.split(",")
+        if '"""' in line:
+            inside_comment = not inside_comment
+            continue
 
-            if len(record) == 3:
+        if inside_comment or line == "":
+            continue
+
+        record = line.split(",")
+
+        if len(record) == 3 and record[0] != "Song ID":
+
+            if record[1].isdigit():
                 listening_history.append(record)
 
     return songs, playlists, listening_history
@@ -103,7 +112,12 @@ BOX = 35
 
 def show_statistics():
 
-    songs, playlists, listening_history = load_music_data()
+    data = load_music_data()
+
+    if data is None:
+        return
+
+    songs, playlists, listening_history = data
 
     total_songs = len(songs)
     total_playlists = len(playlists)

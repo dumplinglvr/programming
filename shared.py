@@ -3,6 +3,7 @@ MOODIFY - Shared Validation and Error Handling
 """
 
 import os
+import string
 
 # Input validation
 
@@ -61,7 +62,7 @@ def ask_text(label):
             print("\n✘ Commas are not allowed!")
 
         else:
-            return value.title()
+            return string.capwords(value)
 
 # File error handling
 

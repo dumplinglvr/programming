@@ -79,24 +79,27 @@ def load_records():
 
     for line in lines:
 
-        line = line.strip()
+        stripped_line = line.strip()
 
         # Detect comment sections
-        if '"""' in line:
+        if '"""' in stripped_line:
+            records.append(line)
             inside_comment = not inside_comment
             continue
 
-        # Skip comments and empty lines
-        if inside_comment or line == "":
+        # Preserve comments and empty lines
+        if inside_comment or stripped_line == "":
+            records.append(line)
             continue
 
-        data = line.split(",")
+        data = stripped_line.split(",")
 
         if len(data) == 6:
             records.append(data)
 
         else:
-            print("\n✘ Invalid song record found. Skipping record.")
+            print("\n✘ Invalid song record found. Preserving original line.")
+            records.append(line)
 
     return records
 
@@ -114,7 +117,7 @@ def save_records(records):
             lines.append(",".join(record) + "\n")
 
         else:
-            lines.append(record + "\n")
+            lines.append(record)
 
     return write_lines(song_file, lines)
 
