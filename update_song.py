@@ -510,6 +510,7 @@ def update_song_once():
 
     song_number = ask_number(
         "\nEnter song number to update: ",
+        1,
         len(found_songs)
     )
 
