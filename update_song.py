@@ -22,11 +22,6 @@ MENU_WIDTH = 31
 WIDTH = 120
 BOX_WIDTH = 80
 
-
-# ==========================================
-# STEP HEADER
-# ==========================================
-
 def step_header(number, total, title):
 
     print()
@@ -40,10 +35,6 @@ def step_header(number, total, title):
     print(("║" + heading.center(BOX_WIDTH) + "║").center(WIDTH))
     print(bottom.center(WIDTH))
     print()
-
-# ==========================================
-# LOAD PLAYLISTS
-# ==========================================
 
 def load_playlists():
 
@@ -61,11 +52,6 @@ def load_playlists():
             playlists.append(data)
 
     return playlists
-
-
-# ==========================================
-# LOAD SONG RECORDS
-# ==========================================
 
 def load_records():
 
@@ -103,10 +89,6 @@ def load_records():
 
     return records
 
-# ==========================================
-# SAVE SONG RECORDS
-# ==========================================
-
 def save_records(records):
 
     lines = []
@@ -121,9 +103,6 @@ def save_records(records):
 
     return write_lines(song_file, lines)
 
-# ==========================================
-# GET PLAYLIST NAME
-# ==========================================
 
 def get_playlist_name(playlist_id, playlists):
 
@@ -137,7 +116,7 @@ def get_playlist_name(playlist_id, playlists):
 
     return "Unknown"
 
-# ASK WHETHER TO UPDATE ANOTHER SONG
+
 def ask_update_another():
 
     while True:
@@ -160,10 +139,8 @@ def ask_update_another():
         print("\nReturning to Main Menu...")
         return False
     
-# ==========================================
-# STEP 1: DISPLAY PLAYLIST LIST
-# ==========================================
 
+# STEP 1: DISPLAY PLAYLIST LIST
 
 def show_playlist_list(playlists, last_option_text):
 
@@ -214,10 +191,8 @@ def show_playlist_list(playlists, last_option_text):
     print()
 
 
-
-# ==========================================
 # STEP 2: DISPLAY SONG TABLE
-# ==========================================
+
 
 def show_song_table(songs, playlist_name):
 
@@ -327,9 +302,7 @@ def show_song_table(songs, playlist_name):
     print()
 
 
-# ==========================================
 # STEP 3: DISPLAY SONG CARD
-# ==========================================
 
 def card_line(text):
 
@@ -396,9 +369,8 @@ def show_song_card(song, playlists):
     # Bottom border
     print(("╚" + "═" * CARD_WIDTH + "╝").center(WIDTH))
 
-# ==========================================
+
 # DISPLAY EDIT MENU
-# ==========================================
 
 def show_edit_menu():
 
@@ -434,9 +406,8 @@ def show_edit_menu():
     print(("└" + "─" * MENU_WIDTH + "┘").center(WIDTH))
 
 
-# ==========================================
+
 # UPDATE SONG
-# ==========================================
 
 def update_song_once():
 
@@ -456,9 +427,6 @@ def update_song_once():
     if playlists is None or records is None:
         return
 
-    # --------------------------------------
-    # STEP 1: CHOOSE PLAYLIST
-    # --------------------------------------
 
     # STEP 1: Choose playlist
     show_playlist_list(
@@ -485,9 +453,8 @@ def update_song_once():
 
     print("✔ Playlist selected:", playlist_name)
 
-    # --------------------------------------
+
     # FIND SONGS IN SELECTED PLAYLIST
-    # --------------------------------------
 
     found_songs = []
 
@@ -505,9 +472,8 @@ def update_song_once():
     # Sort songs alphabetically by title
     found_songs.sort(key=lambda song: song[1].lower())
 
-    # --------------------------------------
+
     # STEP 2: CHOOSE SONG
-    # --------------------------------------
 
     show_song_table(found_songs, playlist_name)
 
@@ -520,9 +486,8 @@ def update_song_once():
     # Get selected song
     selected_song = found_songs[song_number - 1]
 
-    # --------------------------------------
+
     # STEP 3: EDIT SONG
-    # --------------------------------------
 
 
     while True:
@@ -631,9 +596,8 @@ def update_song_once():
 
             print("\n✘ Invalid choice. Please choose 1 to 5.")
 
-# ==========================================
+
 # UPDATE ANOTHER SONG
-# ==========================================
 
 def update_song():
 
@@ -648,9 +612,8 @@ def update_song():
         else:
             return
 
-# ==========================================
+
 # START UPDATE SONG
-# ==========================================
 
 if __name__ == "__main__":
 
