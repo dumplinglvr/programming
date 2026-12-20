@@ -5,7 +5,7 @@ MOODIFY - Delete Song
 import os
 import textwrap
 
-from shared import ask_yes_no, read_lines, write_lines
+from shared import ask_yes_no, read_lines, write_transaction
 
 # Terminal design width
 WIDTH = 120
@@ -16,7 +16,7 @@ folder = os.path.dirname(os.path.abspath(__file__))
 # File locations
 song_file = os.path.join(folder, "songs.txt")
 listening_file = os.path.join(folder, "listening.txt")
-
+battle_score_file = os.path.join(folder, "battle_scores.txt")
 
 # DISPLAY CARD LINE
 def card_line(text, card_width):
@@ -255,82 +255,108 @@ def delete_song():
             songs, song_id
         )
 
-        # Save updated songs.txt
-        try:
-
-            with open(song_file, "w", encoding="utf-8") as file:
-                file.writelines(remaining_songs)
-
-        except OSError:
-
-            show_card(
-                "✘ DELETE FAILED",
-                [
-                    "Unable to update songs.txt!",
-                    "Please check file permissions."
-                ]
-            )
-            
-            if ask_delete_another():
-                continue
-            else:
-                return
+        # Prepare files for deletion
+        transaction_records = [
+            (song_file, remaining_songs)
+        ]
 
         # Remove related listening records
         listening_status = ""
 
         if os.path.exists(listening_file):
 
-            try:
+            listening_records = read_lines(listening_file)
 
-                with open(
-                    listening_file, "r", encoding="utf-8"
-                ) as file:
-                    records = file.readlines()
+            if listening_records is None:
 
-                remaining_records, removed_record_count = (
-                    remove_song_records(records, song_id)
+                show_card(
+                    "✘ DELETE FAILED",
+                    ["Unable to read listening.txt."]
                 )
 
-                # Save updated listening records
-                with open(
-                    listening_file, "w", encoding="utf-8"
-                ) as file:
-                    file.writelines(remaining_records)
-
-                if removed_record_count > 0:
-
-                    listening_status = (
-                        f"Listening records removed: {removed_record_count}"
-                    )
-
+                if ask_delete_another():
+                    continue
                 else:
+                    return
 
-                    listening_status = (
-                        "\n✘ No matching listening record found."
-                    )
+            remaining_records, removed_record_count = (
+                remove_song_records(listening_records, song_id)
+            )
 
-            except OSError:
+            transaction_records.append(
+                (listening_file, remaining_records)
+            )
 
-                listening_status = (
-                    "\n✘ Warning: Unable to update listening.txt!"
-                )
+            listening_status = (
+                f"Listening records removed: {removed_record_count}"
+            )
 
         else:
 
-            listening_status = "\n✘ Warning: listening.txt not found!"
+            listening_status = "Listening file not found."
 
-        # Display deletion result
-        show_card(
-            "♫ SONG DELETED SUCCESSFULLY",
-            [
-                "Song ID   : " + song_id,
-                "Title     : " + song_title,
-                "Artist    : " + artist,
-                f"Song records removed: {removed_song_count}",
-                listening_status
-            ]
-        )
+        # Remove related battle score records
+        battle_status = ""
+
+        if os.path.exists(battle_score_file):
+
+            battle_records = read_lines(battle_score_file)
+
+            if battle_records is None:
+
+                show_card(
+                    "✘ DELETE FAILED",
+                    ["Unable to read battle_scores.txt."]
+                )
+
+                if ask_delete_another():
+                    continue
+                else:
+                    return
+
+            remaining_battle_records, removed_battle_count = (
+                remove_song_records(battle_records, song_id)
+            )
+
+            transaction_records.append(
+                (battle_score_file, remaining_battle_records)
+            )
+
+            battle_status = (
+                f"Battle score records removed: {removed_battle_count}"
+            )
+
+        else:
+
+            battle_status = "Battle score file not found."
+
+        # Save all changes as one transaction
+        if write_transaction(transaction_records):
+
+            # Display successful deletion
+            show_card(
+                "♫ SONG DELETED SUCCESSFULLY",
+                [
+                    "Song ID   : " + song_id,
+                    "Title     : " + song_title,
+                    "Artist    : " + artist,
+                    f"Song records removed: {removed_song_count}",
+                    listening_status,
+                    battle_status
+                ]
+            )
+
+        else:
+
+            # Display failed deletion
+            show_card(
+                "✘ DELETE FAILED",
+                [
+                    "Unable to complete the deletion.",
+                    "Original files were restored where possible.",
+                    "Please check file permissions."
+                ]
+            )
 
         # Ask whether user wants to delete another song
         if ask_delete_another():

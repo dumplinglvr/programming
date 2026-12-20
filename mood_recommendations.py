@@ -353,8 +353,11 @@ def display_recommendations(selected_mood=None, selected_type=None):
     plays_width = 8
     rating_width = 12
 
+    # Space between columns
+    column_gap = 2
+
     remaining_width = WIDTH - (
-        number_width + plays_width + rating_width
+        number_width + plays_width + rating_width + column_gap * 7
     )
 
     title_width = int(remaining_width * 0.30)
@@ -372,13 +375,13 @@ def display_recommendations(selected_mood=None, selected_type=None):
     print("-" * WIDTH)
 
     print(
-        "#".ljust(number_width) +
-        "Title".ljust(title_width) +
-        "Artist".ljust(artist_width) +
-        "Genre".ljust(genre_width) +
-        "Playlist".ljust(playlist_width) +
-        "Type".ljust(type_width) +
-        "Plays".ljust(plays_width) +
+        "#".ljust(number_width) + " " * column_gap +
+        "Title".ljust(title_width) + " " * column_gap +
+        "Artist".ljust(artist_width) + " " * column_gap +
+        "Genre".ljust(genre_width) + " " * column_gap +
+        "Playlist".ljust(playlist_width) + " " * column_gap +
+        "Type".ljust(type_width) + " " * column_gap +
+        "Plays".ljust(plays_width) + " " * column_gap +
         "Rating".ljust(rating_width)
     )
 
@@ -423,13 +426,27 @@ def display_recommendations(selected_mood=None, selected_type=None):
         for i in range(max_lines):
 
             print(
-                (str(number) if i == 0 else "").ljust(number_width) +
-                (title_lines[i] if i < len(title_lines) else "").ljust(title_width) +
-                (artist_lines[i] if i < len(artist_lines) else "").ljust(artist_width) +
-                (genre_lines[i] if i < len(genre_lines) else "").ljust(genre_width) +
-                (playlist_lines[i] if i < len(playlist_lines) else "").ljust(playlist_width) +
-                (type_lines[i] if i < len(type_lines) else "").ljust(type_width) +
-                (plays if i == 0 else "").ljust(plays_width) +
+                (str(number) if i == 0 else "").ljust(number_width)
+                + " " * column_gap +
+
+                (title_lines[i] if i < len(title_lines) else "").ljust(title_width)
+                + " " * column_gap +
+
+                (artist_lines[i] if i < len(artist_lines) else "").ljust(artist_width)
+                + " " * column_gap +
+
+                (genre_lines[i] if i < len(genre_lines) else "").ljust(genre_width)
+                + " " * column_gap +
+
+                (playlist_lines[i] if i < len(playlist_lines) else "").ljust(playlist_width)
+                + " " * column_gap +
+
+                (type_lines[i] if i < len(type_lines) else "").ljust(type_width)
+                + " " * column_gap +
+
+                (plays if i == 0 else "").ljust(plays_width)
+                + " " * column_gap +
+
                 (stars if i == 0 else "").ljust(rating_width)
             )
 

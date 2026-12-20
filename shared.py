@@ -182,3 +182,65 @@ def append_transaction(records):
 
         print("✘ Song was not completely saved.")
         return False
+
+# UPDATE MULTIPLE FILES AS ONE TRANSACTION
+
+def write_transaction(records):
+    """
+    Update multiple text files safely.
+    If an operation fails, restore the original files.
+    """
+
+    original_files = {}
+
+    try:
+
+        # Store original file contents
+        for file_path, lines in records:
+
+            if os.path.exists(file_path):
+
+                with open(file_path, "rb") as file:
+                    original_files[file_path] = file.read()
+
+            else:
+
+                original_files[file_path] = None
+
+        # Update all files
+        for file_path, lines in records:
+
+            with open(file_path, "w", encoding="utf-8") as file:
+                file.writelines(lines)
+
+        return True
+
+    except OSError:
+
+        print("\n✘ Unable to update song records.")
+        print("Attempting to restore the original files...")
+
+        # Restore original files
+        for file_path, original_content in original_files.items():
+
+            try:
+
+                if original_content is None:
+
+                    if os.path.exists(file_path):
+                        os.remove(file_path)
+
+                else:
+
+                    with open(file_path, "wb") as file:
+                        file.write(original_content)
+
+            except OSError:
+
+                print(
+                    "✘ Unable to restore:",
+                    os.path.basename(file_path)
+                )
+
+        print("✘ No further changes should be made until files are checked.")
+        return False

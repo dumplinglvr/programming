@@ -228,7 +228,8 @@ def main():
                 print("\nInvalid choice. Please try again")
 
 #START THE PROGRAM
-main()
+if __name__ == "__main__":
+    main()
 
             
     

@@ -210,10 +210,10 @@ def show_achievement_card(achievement, target):
 def check_achievement(old_total, new_total):
 
     milestones = [
-        (10, "First Listener"),
-        (25, "Music Explorer"),
-        (50, "Dedicated Listener"),
-        (100, "Music Addict"),
+        (10, "Music Newbie"),
+        (25, "Casual Listener"),
+        (50, "Groove Explorer"),
+        (100, "Certified Audiophile"),
         (500, "Music Legend")
     ]
 

@@ -261,13 +261,16 @@ def select_playlist_type():
 
 def card_line(text):
 
-    print("║" + text.ljust(CARD_WIDTH) + "║")
+    print(("║" + pad_text(text, CARD_WIDTH) + "║").center(WIDTH))
 
 
 def card_row(label, value):
 
     prefix = label.ljust(13) + ": "
-    lines = textwrap.wrap(str(value), CARD_WIDTH - len(prefix))
+    lines = textwrap.wrap(
+        str(value),
+        CARD_WIDTH - len(prefix)
+    )
 
     if len(lines) == 0:
         lines = [""]
@@ -289,13 +292,14 @@ def show_song_card(song_id, song_title, artist, genre,
     print(("╠" + "═" * CARD_WIDTH + "╣").center(WIDTH))
 
     # Display song information
-    print(("║" + ("ID: " + song_id).ljust(CARD_WIDTH) + "║").center(WIDTH))
-    print(("║" + ("Title: " + song_title).ljust(CARD_WIDTH) + "║").center(WIDTH))
-    print(("║" + ("Artist: " + artist).ljust(CARD_WIDTH) + "║").center(WIDTH))
-    print(("║" + ("Genre: " + genre).ljust(CARD_WIDTH) + "║").center(WIDTH))
-    print(("║" + ("Playlist: " + playlist_name).ljust(CARD_WIDTH) + "║").center(WIDTH))
-    print(("║" + ("Playlist Type: " + playlist_type).ljust(CARD_WIDTH) + "║").center(WIDTH))
-    print(("║" + ("Song Mood: " + song_mood).ljust(CARD_WIDTH) + "║").center(WIDTH))
+    # Display song information
+    card_row("ID", song_id)
+    card_row("Title", song_title)
+    card_row("Artist", artist)
+    card_row("Genre", genre)
+    card_row("Playlist", playlist_name)
+    card_row("Playlist Type", playlist_type)
+    card_row("Song Mood", song_mood)
 
     print(("╚" + "═" * CARD_WIDTH + "╝").center(WIDTH))
     print()
